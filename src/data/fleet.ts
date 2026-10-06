@@ -26,9 +26,8 @@ import coachInterior2 from '../assets/images/fleet/coach/interior2.jpeg';
 import coachInterior3 from '../assets/images/fleet/coach/interior3.jpeg';
 import coachWashroom1 from '../assets/images/fleet/coach/coach-bus-washroom-1.jpeg';
 import coachWashroom2 from '../assets/images/fleet/coach/coach-bus-washroom-2.jpeg';
-import partyBusExterior from '../assets/images/fleet/party-bus/exterior.jpg';
-import partyBusInterior1 from '../assets/images/fleet/party-bus/party-bus-interior-1.jpeg';
-import partyBusInterior2 from '../assets/images/fleet/party-bus/party-bus-interior-2.jpeg';
+import partyBusExterior from '../assets/images/fleet/party-bus/party-bus.png';
+import partyBusInterior from '../assets/images/fleet/party-bus/party-bus-interior.png';
 import limoVanFront from '../assets/images/fleet/sprinter/limo van/limo-van-front.png';
 import limoVanBack from '../assets/images/fleet/sprinter/limo van/limo-van-back.png';
 import limoVanInterior from '../assets/images/fleet/sprinter/limo van/limo-van-interior.png';
@@ -70,8 +69,7 @@ export const fleetImages = {
   },
   partyBus: {
     exterior: partyBusExterior,
-    interior1: partyBusInterior1,
-    interior2: partyBusInterior2,
+    interior: partyBusInterior,
   },
   sprinter: {
     limoVan: {
@@ -265,8 +263,7 @@ export const fleet: FleetVehicle[] = [
     image: fleetImages.partyBus.exterior,
     gallery: [
       fleetImages.partyBus.exterior,
-      fleetImages.partyBus.interior1,
-      fleetImages.partyBus.interior2,
+      fleetImages.partyBus.interior,
     ],
     quoteValue: 'Party Bus — 40 Passengers',
     intro: 'When the celebration is the whole point, the Party Bus brings the venue along with you. Step aboard to wraparound lounge seating, color-shifting lights, and a sound system built to move — so the night begins the moment the doors close, not when you arrive. It is the rolling centerpiece for every milestone worth remembering.',
