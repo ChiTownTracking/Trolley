@@ -290,9 +290,9 @@ export const weddingFaqs = [
 
 /* ----------  Gallery  ---------- */
 export const gallery = [
-  { image: fleetImages.trolley.classicExterior, alt: 'Classic white trolley in warm winter light', label: 'White Trolley Classic - T3', category: 'trolleys' },
-  { image: fleetImages.trolley.t4Exterior, alt: 'T4 classic white trolley exterior', label: 'White Limo Trolley - T4', category: 'trolleys' },
-  { image: fleetImages.trolley.t4ExteriorFront, alt: 'Front view of the T4 classic white trolley', label: 'White Limo Trolley - T4 — Front View', category: 'trolleys' },
+  { image: fleetImages.trolley.classicExterior, alt: 'Front view of the White Trolley Classic T3', label: 'White Trolley Classic - T3', category: 'trolleys' },
+  { image: fleetImages.trolley.t4Exterior, alt: 'White Limo Trolley T4 parked beside a park lawn', label: 'White Limo Trolley - T4', category: 'trolleys' },
+  { image: fleetImages.trolley.t4ExteriorFront, alt: 'Front view of the White Limo Trolley T4', label: 'White Limo Trolley - T4 — Front View', category: 'trolleys' },
   { image: fleetImages.trolley.t4Interior1, alt: 'Passenger seating inside the T4 classic white trolley', label: 'Trolley Cabin', category: 'interiors' },
   { image: fleetImages.trolley.t4Interior2, alt: 'Interior cabin of the T4 classic white trolley', label: 'Circular Limo-Style Seating', category: 'interiors' },
   { image: fleetImages.trolley.t4InteriorLighting, alt: 'Interior lighting inside the T4 classic white trolley', label: 'Trolley Interior Lighting', category: 'interiors' },

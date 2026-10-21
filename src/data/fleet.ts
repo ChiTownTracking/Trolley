@@ -6,7 +6,6 @@ import trolleyClassicInteriorFrontFacing2 from '../assets/images/fleet/trolley/c
 import trolleyClassicInteriorBenches from '../assets/images/fleet/trolley/classic-Trolley-interior-benches.png';
 import trolleyT4Exterior from '../assets/images/fleet/trolley/T4-Trolley-Exterior.png';
 import trolleyT4ExteriorFront from '../assets/images/fleet/trolley/T4-Trolley-Exterior-front.png';
-import trolleyT4ExteriorSide from '../assets/images/fleet/trolley/T4-Trolley-Exterior-side.png';
 import trolleyT4Interior1 from '../assets/images/fleet/trolley/T4-Trolley-Interior-1.png';
 import trolleyT4Interior2 from '../assets/images/fleet/trolley/T4-Trolley-Interior-2.png';
 import trolleyT4InteriorLighting from '../assets/images/fleet/trolley/T4-Trolley-Interior-Lighting.png';
@@ -14,6 +13,7 @@ import trolleyT5Exterior from '../assets/images/fleet/trolley/T5-Trolley-Exterio
 import trolleyT5ExteriorFront from '../assets/images/fleet/trolley/T5-Trolley-Exterior-front.png';
 import trolleyT5ExteriorSide from '../assets/images/fleet/trolley/T5-Trolley-Exterior-side.png';
 import trolleyT5Interior from '../assets/images/fleet/trolley/T5-Trolley-Interior.png';
+import trolleyT5Interior2 from '../assets/images/fleet/trolley/T5-Trolley-Interior-2.png';
 import trolleyT8Exterior from '../assets/images/fleet/trolley/T8-Trolley-Exterior.png';
 import trolleyT8ExteriorFront from '../assets/images/fleet/trolley/T8-Trolley-Exterior-front.png';
 import trolleyT8ExteriorSide from '../assets/images/fleet/trolley/T8-Trolley-Exterior-side.png';
@@ -59,7 +59,6 @@ export const fleetImages = {
     classicInteriorBenches: trolleyClassicInteriorBenches,
     t4Exterior: trolleyT4Exterior,
     t4ExteriorFront: trolleyT4ExteriorFront,
-    t4ExteriorSide: trolleyT4ExteriorSide,
     t4Interior1: trolleyT4Interior1,
     t4Interior2: trolleyT4Interior2,
     t4InteriorLighting: trolleyT4InteriorLighting,
@@ -67,6 +66,7 @@ export const fleetImages = {
     t5ExteriorFront: trolleyT5ExteriorFront,
     t5ExteriorSide: trolleyT5ExteriorSide,
     t5Interior: trolleyT5Interior,
+    t5Interior2: trolleyT5Interior2,
     t8Exterior: trolleyT8Exterior,
     t8ExteriorFront: trolleyT8ExteriorFront,
     t8ExteriorSide: trolleyT8ExteriorSide,
@@ -151,12 +151,12 @@ export const fleet: FleetVehicle[] = [
     cap: '30 passengers',
     previewCap: '30 Passengers',
     image: fleetImages.trolley.classicExterior,
-    hoverImage: fleetImages.trolley.classicInteriorFrontFacing,
+    hoverImage: fleetImages.trolley.classicInteriorBenches,
     gallery: [
       fleetImages.trolley.classicExterior,
+      fleetImages.trolley.classicInteriorBenches,
       fleetImages.trolley.classicInteriorFrontFacing,
       fleetImages.trolley.classicInteriorFrontFacing2,
-      fleetImages.trolley.classicInteriorBenches,
     ],
     quoteValue: 'White Trolley Classic - T3',
     intro: 'There is something about an open-air trolley that turns a simple drive into an occasion. Polished rails, a rear balcony made for the photos everyone remembers, and forward-facing rows give the White Trolley Classic - T3 a familiar, orderly layout. From the first stop to the last, it sets a timeless, old-world tone for the day. If rear-balcony photos are part of your plan, ask the team to confirm this trolley for your date.',
@@ -174,12 +174,11 @@ export const fleet: FleetVehicle[] = [
     category: 'trolley',
     cap: '36 passengers',
     previewCap: '36 Passengers',
-    image: fleetImages.trolley.t4Exterior,
+    image: fleetImages.trolley.t4ExteriorFront,
     hoverImage: fleetImages.trolley.t4Interior2,
     gallery: [
-      fleetImages.trolley.t4Exterior,
       fleetImages.trolley.t4ExteriorFront,
-      fleetImages.trolley.t4ExteriorSide,
+      fleetImages.trolley.t4Exterior,
       fleetImages.trolley.t4Interior1,
       fleetImages.trolley.t4Interior2,
       fleetImages.trolley.t4InteriorLighting,
@@ -207,6 +206,7 @@ export const fleet: FleetVehicle[] = [
       fleetImages.trolley.t5ExteriorFront,
       fleetImages.trolley.t5ExteriorSide,
       fleetImages.trolley.t5Interior,
+      fleetImages.trolley.t5Interior2,
     ],
     quoteValue: 'White Limo Trolley - T5',
     intro: 'The White Limo Trolley - T5 pairs a classic white trolley exterior with a limo-style cabin. Perimeter wood benches line the sides and rear so the whole group faces one another, while arched windows, brass rails and a wide center aisle keep the ride social and bright for weddings, private events and nights out.',
