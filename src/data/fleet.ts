@@ -3,13 +3,28 @@ import type { SiteImage } from '../utils/images';
 import trolleyClassicExterior from '../assets/images/fleet/trolley/classic-exterior.png';
 import trolleyClassicInteriorFrontFacing from '../assets/images/fleet/trolley/classic-Trolley-interior-frontfacing.png';
 import trolleyClassicInteriorFrontFacing2 from '../assets/images/fleet/trolley/classic-Trolley-interior-frontfacing2.png';
+import trolleyClassicInteriorBenches from '../assets/images/fleet/trolley/classic-Trolley-interior-benches.png';
 import trolleyT4Exterior from '../assets/images/fleet/trolley/T4-Trolley-Exterior.png';
 import trolleyT4ExteriorFront from '../assets/images/fleet/trolley/T4-Trolley-Exterior-front.png';
 import trolleyT4ExteriorSide from '../assets/images/fleet/trolley/T4-Trolley-Exterior-side.png';
 import trolleyT4Interior1 from '../assets/images/fleet/trolley/T4-Trolley-Interior-1.png';
 import trolleyT4Interior2 from '../assets/images/fleet/trolley/T4-Trolley-Interior-2.png';
 import trolleyT4InteriorLighting from '../assets/images/fleet/trolley/T4-Trolley-Interior-Lighting.png';
-import trolleyFestiveExterior from '../assets/images/fleet/trolley/green-red-festive-trolley.png';
+import trolleyT5Exterior from '../assets/images/fleet/trolley/T5-Trolley-Exterior.png';
+import trolleyT5ExteriorFront from '../assets/images/fleet/trolley/T5-Trolley-Exterior-front.png';
+import trolleyT5ExteriorSide from '../assets/images/fleet/trolley/T5-Trolley-Exterior-side.png';
+import trolleyT5Interior from '../assets/images/fleet/trolley/T5-Trolley-Interior.png';
+import trolleyT8Exterior from '../assets/images/fleet/trolley/T8-Trolley-Exterior.png';
+import trolleyT8ExteriorFront from '../assets/images/fleet/trolley/T8-Trolley-Exterior-front.png';
+import trolleyT8ExteriorSide from '../assets/images/fleet/trolley/T8-Trolley-Exterior-side.png';
+import trolleyT8ExteriorRear from '../assets/images/fleet/trolley/T8-Trolley-Exterior-rear.png';
+import trolleyT8Interior from '../assets/images/fleet/trolley/T8-Trolley-Interior.png';
+import trolleyFestiveExterior from '../assets/images/fleet/trolley/Festive-Trolley-Exterior.png';
+import trolleyFestiveExteriorSide from '../assets/images/fleet/trolley/Festive-Trolley-Exterior-side.png';
+import trolleyFestiveExteriorRear from '../assets/images/fleet/trolley/Festive-Trolley-Exterior-rear.png';
+import trolleyFestiveFleetLineup from '../assets/images/fleet/trolley/Festive-Trolley-Fleet-Lineup.png';
+import trolleyFestiveInterior1 from '../assets/images/fleet/trolley/Festive-Trolley-Interior-1.png';
+import trolleyFestiveInterior2 from '../assets/images/fleet/trolley/Festive-Trolley-Interior-2.png';
 import trolleyChristmasLights from '../assets/images/christmas/gallery/christmas-trolley.png';
 import trolleyChristmasInterior from '../assets/images/christmas/gallery/christmas-interior.png';
 import coachExteriorDusk from '../assets/images/fleet/coach/exterior-dusk.png';
@@ -41,13 +56,28 @@ export const fleetImages = {
     classicExterior: trolleyClassicExterior,
     classicInteriorFrontFacing: trolleyClassicInteriorFrontFacing,
     classicInteriorFrontFacing2: trolleyClassicInteriorFrontFacing2,
+    classicInteriorBenches: trolleyClassicInteriorBenches,
     t4Exterior: trolleyT4Exterior,
     t4ExteriorFront: trolleyT4ExteriorFront,
     t4ExteriorSide: trolleyT4ExteriorSide,
     t4Interior1: trolleyT4Interior1,
     t4Interior2: trolleyT4Interior2,
     t4InteriorLighting: trolleyT4InteriorLighting,
+    t5Exterior: trolleyT5Exterior,
+    t5ExteriorFront: trolleyT5ExteriorFront,
+    t5ExteriorSide: trolleyT5ExteriorSide,
+    t5Interior: trolleyT5Interior,
+    t8Exterior: trolleyT8Exterior,
+    t8ExteriorFront: trolleyT8ExteriorFront,
+    t8ExteriorSide: trolleyT8ExteriorSide,
+    t8ExteriorRear: trolleyT8ExteriorRear,
+    t8Interior: trolleyT8Interior,
     festiveExterior: trolleyFestiveExterior,
+    festiveExteriorSide: trolleyFestiveExteriorSide,
+    festiveExteriorRear: trolleyFestiveExteriorRear,
+    festiveFleetLineup: trolleyFestiveFleetLineup,
+    festiveInterior1: trolleyFestiveInterior1,
+    festiveInterior2: trolleyFestiveInterior2,
     christmasLights: trolleyChristmasLights,
     christmasInterior: trolleyChristmasInterior,
   },
@@ -115,7 +145,7 @@ export interface FleetVehicle {
 
 export const fleet: FleetVehicle[] = [
   {
-    name: 'Classic White Trolley',
+    name: 'White Trolley Classic - T3',
     slug: 'classic-white-trolley',
     category: 'trolley',
     cap: '30 passengers',
@@ -126,9 +156,10 @@ export const fleet: FleetVehicle[] = [
       fleetImages.trolley.classicExterior,
       fleetImages.trolley.classicInteriorFrontFacing,
       fleetImages.trolley.classicInteriorFrontFacing2,
+      fleetImages.trolley.classicInteriorBenches,
     ],
-    quoteValue: 'White Trolley — Classic',
-    intro: 'There is something about an open-air trolley that turns a simple drive into an occasion. Polished rails, a rear balcony made for the photos everyone remembers, and forward-facing rows give the Classic White Trolley a familiar, orderly layout. From the first stop to the last, it sets a timeless, old-world tone for the day. If rear-balcony photos are part of your plan, ask the team to confirm this trolley for your date.',
+    quoteValue: 'White Trolley Classic - T3',
+    intro: 'There is something about an open-air trolley that turns a simple drive into an occasion. Polished rails, a rear balcony made for the photos everyone remembers, and forward-facing rows give the White Trolley Classic - T3 a familiar, orderly layout. From the first stop to the last, it sets a timeless, old-world tone for the day. If rear-balcony photos are part of your plan, ask the team to confirm this trolley for your date.',
     stats: [
       { label: 'Capacity', value: '30' },
       { label: 'Ideal group', value: '20–30' },
@@ -138,7 +169,7 @@ export const fleet: FleetVehicle[] = [
     feats: ['Classic-model rear balcony platform', 'Forward-facing seating', 'Bluetooth sound system', 'Heat & air conditioning', 'Professional chauffeur included'],
   },
   {
-    name: 'White Limo Trolley',
+    name: 'White Limo Trolley - T4',
     slug: 'white-limo-trolley',
     category: 'trolley',
     cap: '36 passengers',
@@ -153,7 +184,7 @@ export const fleet: FleetVehicle[] = [
       fleetImages.trolley.t4Interior2,
       fleetImages.trolley.t4InteriorLighting,
     ],
-    quoteValue: 'White Trolley — Limo',
+    quoteValue: 'White Limo Trolley - T4',
     intro: 'Designed around conversation and celebration, the White Limo Trolley uses circular perimeter seating so the group can face one another while riding together. Its wood-finished cabin and open center aisle create a social trolley experience for weddings, private events and nights out.',
     stats: [
       { label: 'Capacity', value: '36' },
@@ -164,23 +195,79 @@ export const fleet: FleetVehicle[] = [
     feats: ['Circular limo-style seating', 'Group-facing interior layout', 'Wood-finished trolley cabin', 'Open center aisle', 'Professional chauffeur included'],
   },
   {
-    name: 'Festive Trolley',
+    name: 'White Limo Trolley - T5',
+    slug: 'wedding-trolley-chicago',
+    category: 'trolley',
+    cap: '36 passengers',
+    previewCap: '36 Passengers',
+    image: fleetImages.trolley.t5Exterior,
+    hoverImage: fleetImages.trolley.t5Interior,
+    gallery: [
+      fleetImages.trolley.t5Exterior,
+      fleetImages.trolley.t5ExteriorFront,
+      fleetImages.trolley.t5ExteriorSide,
+      fleetImages.trolley.t5Interior,
+    ],
+    quoteValue: 'White Limo Trolley - T5',
+    intro: 'The White Limo Trolley - T5 pairs a classic white trolley exterior with a limo-style cabin. Perimeter wood benches line the sides and rear so the whole group faces one another, while arched windows, brass rails and a wide center aisle keep the ride social and bright for weddings, private events and nights out.',
+    stats: [
+      { label: 'Capacity', value: '36' },
+      { label: 'Seating', value: 'Perimeter' },
+      { label: 'Layout', value: 'Open center aisle' },
+    ],
+    perfectFor: ['Wedding parties', 'Private celebrations', 'Night-out transportation', 'Photo tours', 'Group charters'],
+    feats: ['Perimeter seating style', 'Heat & air conditioning', 'Bluetooth sound system', 'Professional chauffeur included'],
+  },
+  {
+    name: 'Festive Trolley - T7',
     slug: 'festive-trolley',
     category: 'trolley',
-    cap: 'Coming Soon',
-    previewCap: 'Coming Soon',
+    cap: '30 passengers',
+    previewCap: '30 Passengers',
     image: fleetImages.trolley.festiveExterior,
-    gallery: [fleetImages.trolley.festiveExterior],
-    quoteValue: 'Festive Trolley — Red & Green',
-    comingSoon: true,
-    intro: 'The Festive Trolley is joining the ChiTown Trolley fleet soon. Its distinctive green-and-red exterior brings a celebratory look to seasonal outings, private events and memorable group transportation. Share your date and trip details to ask about future availability.',
+    hoverImage: fleetImages.trolley.festiveInterior1,
+    gallery: [
+      fleetImages.trolley.festiveExterior,
+      fleetImages.trolley.festiveExteriorSide,
+      fleetImages.trolley.festiveExteriorRear,
+      fleetImages.trolley.festiveInterior1,
+      fleetImages.trolley.festiveInterior2,
+      fleetImages.trolley.festiveFleetLineup,
+    ],
+    quoteValue: 'Festive Trolley - T7',
+    intro: 'The Festive Trolley is now available in the ChiTown Trolley fleet. With its red-and-green exterior, gold pinstriping and arched windows, it stands out in any photo. Inside, wood benches line both sides and the rear of the cabin so the group faces one another, with brass rails, a warm wood ceiling and a rear-mounted screen, making it a cheerful choice for seasonal celebrations, private events and group outings.',
     stats: [
-      { label: 'Availability', value: 'Coming Soon' },
-      { label: 'Exterior', value: 'Green & red' },
-      { label: 'Service details', value: 'To be announced' },
+      { label: 'Capacity', value: '30' },
+      { label: 'Seating', value: 'Wraparound benches' },
+      { label: 'Exterior', value: 'Red & green' },
     ],
     perfectFor: ['Seasonal celebrations', 'Holiday events', 'Private events', 'Group transportation', 'Photo opportunities'],
-    feats: ['Distinctive green-and-red exterior', 'Festive trolley styling', 'Availability coming soon', 'Additional service details to be announced'],
+    feats: ['Red-and-green exterior with gold pinstriping', 'Wraparound wood bench seating', 'Wood ceiling with brass rails', 'Rear-mounted screen', 'Professional chauffeur included'],
+  },
+  {
+    name: 'White Trolley Classic - T8',
+    slug: 'chicago-trolley',
+    category: 'trolley',
+    cap: '30 passengers',
+    previewCap: '30 Passengers',
+    image: fleetImages.trolley.t8Exterior,
+    hoverImage: fleetImages.trolley.t8Interior,
+    gallery: [
+      fleetImages.trolley.t8Exterior,
+      fleetImages.trolley.t8ExteriorFront,
+      fleetImages.trolley.t8ExteriorSide,
+      fleetImages.trolley.t8ExteriorRear,
+      fleetImages.trolley.t8Interior,
+    ],
+    quoteValue: 'White Trolley Classic - T8',
+    intro: 'With its green roof, arched windows and open rear balcony, the White Trolley Classic - T8 brings old-fashioned trolley charm to the day. Inside, cushioned wood-framed benches face forward in tidy rows beneath a warm wood ceiling and brass rails, giving guests a familiar, orderly ride from the first stop to the last.',
+    stats: [
+      { label: 'Capacity', value: '30' },
+      { label: 'Seating', value: 'Forward-facing' },
+      { label: 'Rear', value: 'Open platform' },
+    ],
+    perfectFor: ['Wedding ceremonies', 'Bridal party transport', 'Vineyard & brewery tours', 'Engagement photos', 'Group charters'],
+    feats: ['Classic-model forward-facing seating', 'Rear platform', 'Heat & air conditioning', 'Bluetooth sound system', 'Professional chauffeur included'],
   },
   {
     name: 'Super Coach Bus',

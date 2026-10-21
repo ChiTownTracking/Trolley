@@ -16,7 +16,7 @@ const passengerOptions = ['1–10', '11–20', '21–30', '31–40', '41–57'];
 const [fleetFeatured] = fleet;
 const homeTrolleyData = [
   {
-    name: 'White Classic Trolley',
+    name: 'White Trolley Classic - T3',
     href: '/fleet/classic-white-trolley',
     seating: 'Forward-Facing Seating',
     description: 'Traditional forward-facing rows for a familiar, orderly ride.',
@@ -27,7 +27,7 @@ const homeTrolleyData = [
     comingSoon: false,
   },
   {
-    name: 'White Limo Trolley',
+    name: 'White Limo Trolley - T4',
     href: '/fleet/white-limo-trolley',
     seating: 'Circular Limo-Style Seating',
     description: 'Circular perimeter seating that keeps the group facing one another.',
@@ -38,15 +38,37 @@ const homeTrolleyData = [
     comingSoon: false,
   },
   {
-    name: 'Festive Trolley',
-    href: '/fleet/festive-trolley',
-    seating: 'Coming Soon',
-    description: 'A distinctive green-and-red trolley joining the ChiTown Trolley fleet soon.',
-    image: fleetImages.trolley.festiveExterior,
-    hoverImage: fleetImages.trolley.festiveExterior,
+    name: 'White Limo Trolley - T5',
+    href: '/fleet/wedding-trolley-chicago',
+    seating: 'Perimeter Seating',
+    description: 'Wood benches wrap the cabin so the whole group faces one another.',
+    image: fleetImages.trolley.t5Exterior,
+    hoverImage: fleetImages.trolley.t5Interior,
     widths: [384, 512, 768, 1080],
-    alt: 'Green and red Festive Trolley coming soon to the ChiTown Trolley fleet',
-    comingSoon: true,
+    alt: 'White Limo Trolley T5 available for Chicago events',
+    comingSoon: false,
+  },
+  {
+    name: 'Festive Trolley - T7',
+    href: '/fleet/festive-trolley',
+    seating: 'Wraparound Bench Seating',
+    description: 'A red-and-green trolley with benches that keep the group facing one another.',
+    image: fleetImages.trolley.festiveExterior,
+    hoverImage: fleetImages.trolley.festiveInterior1,
+    widths: [384, 512, 768, 1080],
+    alt: 'Red and green Festive Trolley available for Chicago events',
+    comingSoon: false,
+  },
+  {
+    name: 'White Trolley Classic - T8',
+    href: '/fleet/chicago-trolley',
+    seating: 'Forward-Facing Seating',
+    description: 'Cushioned forward-facing rows and an open rear balcony.',
+    image: fleetImages.trolley.t8Exterior,
+    hoverImage: fleetImages.trolley.t8Interior,
+    widths: [384, 512, 768, 1080],
+    alt: 'White Trolley Classic T8 available for Chicago events',
+    comingSoon: false,
   },
   {
     name: 'Christmas Trolley',
@@ -370,7 +392,7 @@ const occasionsMobileSrcset = occasionsMobileSources
       <Eyebrow label="Choose Your Trolley" mb={14} />
       <h2 class="h-section text-center fleetp__title">Choose a trolley for every celebration</h2>
       <p class="fleetp__lead">
-        Compare traditional forward-facing rows, a social circular layout, our Festive Trolley coming soon or a Christmas trolley for a private holiday lights tour.
+        Compare traditional forward-facing rows, a social circular layout, our red-and-green Festive Trolley or a Christmas trolley for a private holiday lights tour.
       </p>
       <div class="fleetp__grid">
         {homeTrolleys.map((trolley) => (
