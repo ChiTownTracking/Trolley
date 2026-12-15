@@ -14,6 +14,10 @@ import trolleyT5ExteriorFront from '../assets/images/fleet/trolley/T5-Trolley-Ex
 import trolleyT5ExteriorSide from '../assets/images/fleet/trolley/T5-Trolley-Exterior-side.png';
 import trolleyT5Interior from '../assets/images/fleet/trolley/T5-Trolley-Interior.png';
 import trolleyT5Interior2 from '../assets/images/fleet/trolley/T5-Trolley-Interior-2.png';
+import trolleyT6Exterior from '../assets/images/fleet/trolley/T6-Trolley-Exterior.png';
+import trolleyT6ExteriorFront from '../assets/images/fleet/trolley/T6-Trolley-Exterior-front.png';
+import trolleyT6ExteriorSide from '../assets/images/fleet/trolley/T6-Trolley-Exterior-side.png';
+import trolleyT6Interior from '../assets/images/fleet/trolley/T6-Trolley-Interior.png';
 import trolleyT8Exterior from '../assets/images/fleet/trolley/T8-Trolley-Exterior.png';
 import trolleyT8ExteriorFront from '../assets/images/fleet/trolley/T8-Trolley-Exterior-front.png';
 import trolleyT8ExteriorSide from '../assets/images/fleet/trolley/T8-Trolley-Exterior-side.png';
@@ -67,6 +71,10 @@ export const fleetImages = {
     t5ExteriorSide: trolleyT5ExteriorSide,
     t5Interior: trolleyT5Interior,
     t5Interior2: trolleyT5Interior2,
+    t6Exterior: trolleyT6Exterior,
+    t6ExteriorFront: trolleyT6ExteriorFront,
+    t6ExteriorSide: trolleyT6ExteriorSide,
+    t6Interior: trolleyT6Interior,
     t8Exterior: trolleyT8Exterior,
     t8ExteriorFront: trolleyT8ExteriorFront,
     t8ExteriorSide: trolleyT8ExteriorSide,
@@ -217,6 +225,30 @@ export const fleet: FleetVehicle[] = [
     ],
     perfectFor: ['Wedding parties', 'Private celebrations', 'Night-out transportation', 'Photo tours', 'Group charters'],
     feats: ['Perimeter seating style', 'Heat & air conditioning', 'Bluetooth sound system', 'Professional chauffeur included'],
+  },
+  {
+    name: 'White Limo Trolley - T6',
+    slug: 'white-limo-trolley-t6',
+    category: 'trolley',
+    cap: '30 passengers',
+    previewCap: '30 Passengers',
+    image: fleetImages.trolley.t6ExteriorFront,
+    hoverImage: fleetImages.trolley.t6Interior,
+    gallery: [
+      fleetImages.trolley.t6ExteriorFront,
+      fleetImages.trolley.t6Exterior,
+      fleetImages.trolley.t6ExteriorSide,
+      fleetImages.trolley.t6Interior,
+    ],
+    quoteValue: 'White Limo Trolley - T6',
+    intro: 'The White Limo Trolley - T6 pairs a classic white trolley exterior with a limo-style cabin. Black chevron-stitched leather benches run the length of both sides so the group faces one another, with an open center aisle beneath a warm wood ceiling, arched windows and overhead hand straps. It is a social, comfortable ride for weddings, private events and nights out.',
+    stats: [
+      { label: 'Capacity', value: '30' },
+      { label: 'Seating', value: 'Circular limo-style' },
+      { label: 'Layout', value: 'Open center aisle' },
+    ],
+    perfectFor: ['Wedding parties', 'Private celebrations', 'Night-out transportation', 'Photo tours', 'Group charters'],
+    feats: ['Circular limo-style leather seating', 'Group-facing interior layout', 'Wood-finished trolley cabin', 'Open center aisle', 'Professional chauffeur included'],
   },
   {
     name: 'Festive Trolley - T7',
