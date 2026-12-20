@@ -34,6 +34,13 @@ const fullscreenImages = await Promise.all(
     quality: 82,
   })),
 );
+const { video } = vehicle;
+const videoPoster = video && await getImage({
+  src: video.poster,
+  width: 1280,
+  format: 'webp',
+  quality: 76,
+});
 ---
 <BaseLayout
   title={`${vehicle.name} — ChiTown Trolley`}
@@ -42,7 +49,7 @@ const fullscreenImages = await Promise.all(
   preloadSerifItalic={false}
 >
   <article class="vd wrap wrap-1000">
-    <a href={withBase('/fleet')} class="vd__back">← Back to Fleet</a>
+    <a href={withBase(`/fleet#${vehicle.category}`)} class="vd__back">← Back to Fleet</a>
 
     <header class="vd__head">
       {vehicle.comingSoon && <p class="vd__availability">Coming Soon</p>}
@@ -129,6 +136,27 @@ const fullscreenImages = await Promise.all(
           </div>
         ))}
       </div>
+    {video && videoPoster && (
+      <section class="vd__video" aria-labelledby="vehicle-video-title">
+        <h2 id="vehicle-video-title" class="vd__h">Watch the Video</h2>
+        {/* preload="none": nothing downloads until the visitor presses play. */}
+        <video
+          class="vd__player"
+          controls
+          playsinline
+          preload="none"
+          poster={videoPoster.src}
+          width="1920"
+          height="1080"
+          aria-label={`${vehicle.name} video tour`}
+        >
+          <source src={video.mobile} type="video/mp4" media="(max-width: 700px)" />
+          <source src={video.desktop} type="video/mp4" />
+          <a href={video.mobile}>Download the {vehicle.name} video</a>
+        </video>
+      </section>
+    )}
+
     <!-- Narrative intro -->
     <p class="vd__intro">{vehicle.intro}</p>
 
@@ -281,6 +309,13 @@ const fullscreenImages = await Promise.all(
   .gal-lightbox__arrow--prev { left: 18px; }
   .gal-lightbox__arrow--next { right: 18px; }
   .gal-lightbox__count { margin: 0; padding: 8px 20px 22px; text-align: center; font-size: 12px; letter-spacing: .14em; color: rgba(255, 255, 255, .78); }
+
+  /* Video */
+  .vd__video { margin-top: 46px; }
+  .vd__player {
+    display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+    border-radius: 10px; background: #0E1524;
+  }
 
   /* Intro + content */
   .vd__intro {

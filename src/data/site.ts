@@ -153,8 +153,8 @@ export const navMain: NavItem[] = [
 /**
  * Fleet categories shown in the header's Fleet dropdown. Each hash is a
  * FleetCategory value, which /fleet reads to preselect that filter.
- * The Christmas trolley is deliberately absent — it has its own page and is
- * not one of the fleet filter categories.
+ * The Christmas trolley filter is deliberately absent — the header already
+ * links to the Christmas page.
  */
 export const navFleet: NavItem[] = [
   { label: 'Trolley', href: '/fleet#trolley' },
@@ -360,6 +360,8 @@ export const vehicleOptions = [
   'Festive Trolley - T7',
   'White Trolley Classic - T8',
   'Christmas Trolley',
+  'Christmas Trolley - T5',
+  'Christmas Trolley - T7',
   'Party Bus — 45 Passengers',
   'Party Bus — 40 Passengers',
   'Party Bus — 35 Passengers',

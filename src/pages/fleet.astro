@@ -15,6 +15,7 @@ const imageWidths = (width: number, candidates: number[]) => {
 const fleetFilters = [
   { value: 'trolley', label: 'Trolley' },
   { value: 'coach-bus', label: 'Coach Bus' },
+  { value: 'christmas-trolley', label: 'Christmas Trolley' },
   { value: 'party-bus', label: 'Party Bus' },
   { value: 'limo-van', label: 'Limo Van' },
 ] satisfies { value: FleetCategory; label: string }[];
@@ -32,29 +33,26 @@ const fleetFilters = [
     <div
       class="fleet-filter__controls"
       role="group"
-      aria-label="Fleet categories and Christmas trolley"
+      aria-label="Fleet categories"
       data-fleet-filter-controls
     >
       {fleetFilters.map((filter) => (
-        <>
-          <button
-            class="fleet-filter__button"
-            type="button"
-            data-fleet-filter={filter.value}
-            aria-pressed={filter.value === 'trolley' ? 'true' : 'false'}
-          >
-            {filter.label}
-          </button>
-          {filter.value === 'coach-bus' && (
-            <a
-              class="fleet-filter__button fleet-filter__button--christmas"
-              href={withBase('/christmas-trolley')}
-            >
+        <button
+          class:list={[
+            'fleet-filter__button',
+            { 'fleet-filter__button--christmas': filter.value === 'christmas-trolley' },
+          ]}
+          type="button"
+          data-fleet-filter={filter.value}
+          aria-pressed={filter.value === 'trolley' ? 'true' : 'false'}
+        >
+          {filter.value === 'christmas-trolley' ? (
+            <>
               <span class="fleet-filter__christmas">Christmas</span>{' '}
               <span class="fleet-filter__trolley">Trolley</span>
-            </a>
-          )}
-        </>
+            </>
+          ) : filter.label}
+        </button>
       ))}
     </div>
     <p
@@ -226,11 +224,11 @@ const fleetFilters = [
     color: var(--ink);
     font-weight: 600;
   }
-  .fleet-filter__button--christmas {
-    text-decoration: none;
-  }
+  /* Flex drops the space between the two colored words, so restore it. */
+  .fleet-filter__button--christmas { column-gap: .4em; }
   .fleet-filter__button--christmas:hover,
-  .fleet-filter__button--christmas:focus-visible {
+  .fleet-filter__button--christmas:focus-visible,
+  .fleet-filter__button--christmas[aria-pressed='true'] {
     border-bottom-color: #C8102E;
   }
   .fleet-filter__christmas { color: #00BF4C; }

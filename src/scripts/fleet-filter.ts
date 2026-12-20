@@ -17,6 +17,7 @@ if (controls && status && cards.length > 0) {
   > = {
     trolley: { singular: 'trolley vehicle', plural: 'trolley vehicles' },
     'coach-bus': { singular: 'coach bus', plural: 'coach buses' },
+    'christmas-trolley': { singular: 'Christmas trolley', plural: 'Christmas trolleys' },
     'party-bus': { singular: 'party bus', plural: 'party buses' },
     'limo-van': { singular: 'limo van', plural: 'limo vans' },
   };

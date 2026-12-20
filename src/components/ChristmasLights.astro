@@ -1,0 +1,42 @@
+---
+/**
+ * A string of small red/green bulbs along the top edge of its container,
+ * blinking out of phase (red bright while green dims, and vice versa) — a
+ * CSS-only stand-in for string lights, no image asset required.
+ * The parent must be positioned (position: relative).
+ */
+---
+<div class="xlights" aria-hidden="true"></div>
+
+<style>
+  .xlights {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 3;
+    height: 24px;
+    pointer-events: none;
+  }
+  .xlights::before,
+  .xlights::after {
+    content: ''; position: absolute; top: 7px; left: 0; right: 0; height: 12px;
+    background-repeat: repeat-x;
+    background-size: 64px 12px;
+  }
+  .xlights::before {
+    background-image: radial-gradient(
+      circle 3px at 8px 6px,
+      #ff6b6b 0%, #d21f3c 50%, rgba(210, 31, 60, .35) 68%, transparent 78%
+    );
+    animation: xblink-red 1.7s ease-in-out infinite;
+  }
+  .xlights::after {
+    background-image: radial-gradient(
+      circle 3px at 40px 6px,
+      #7be89a 0%, #1f8a4c 50%, rgba(31, 138, 76, .35) 68%, transparent 78%
+    );
+    animation: xblink-green 1.7s ease-in-out infinite;
+  }
+  @keyframes xblink-red { 0%, 40% { opacity: 1; } 50%, 90% { opacity: .3; } 100% { opacity: 1; } }
+  @keyframes xblink-green { 0%, 40% { opacity: .3; } 50%, 90% { opacity: 1; } 100% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) {
+    .xlights::before, .xlights::after { animation: none; opacity: .85; }
+  }
+</style>

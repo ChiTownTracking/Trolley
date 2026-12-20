@@ -5,6 +5,7 @@ import GuideCard from '../components/GuideCard.astro';
 import { getImage, Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import { testimonials, eventTypes, vehicleOptions, hoursOptions, homeFaqs, getLocalBusinessSchema } from '../data/site';
+import ChristmasLights from '../components/ChristmasLights.astro';
 import { fleet, fleetImages } from '../data/fleet';
 import { siteImages } from '../data/site-images';
 import { withBase } from '../utils/paths';
@@ -86,10 +87,10 @@ const homeTrolleyData = [
     href: '/christmas-trolley',
     seating: 'Private Holiday Lights Tours',
     description: 'A heated, festively decorated trolley for private Christmas lights tours.',
-    image: fleetImages.trolley.christmasLights,
-    hoverImage: fleetImages.trolley.christmasInterior,
+    image: fleetImages.trolley.t7ChristmasExterior,
+    hoverImage: fleetImages.trolley.t7ChristmasRearAisle,
     widths: [384, 512, 768, 1080],
-    alt: 'White Christmas trolley illuminated with colorful holiday lights',
+    alt: 'Red and green Christmas trolley T7 illuminated with colorful holiday lights',
     comingSoon: false,
   },
 ];
@@ -420,6 +421,7 @@ const occasionsMobileSrcset = occasionsMobileSources
                 alt={trolley.alt}
                 class="fleetp__img"
               />
+              {trolley.href === '/christmas-trolley' && <ChristmasLights />}
               {trolley.comingSoon && <span class="fleetp__badge">Coming Soon</span>}
               {trolley.hoverImage && (
                 <picture class="fleetp__hoverPicture" aria-hidden="true">
