@@ -360,6 +360,7 @@ export const vehicleOptions = [
   'Festive Trolley - T7',
   'White Trolley Classic - T8',
   'Christmas Trolley',
+  'Christmas Trolley - T4',
   'Christmas Trolley - T5',
   'Christmas Trolley - T7',
   'Party Bus — 45 Passengers',
