@@ -153,12 +153,18 @@ export const navMain: NavItem[] = [
 /**
  * Fleet categories shown in the header's Fleet dropdown. Each hash is a
  * FleetCategory value, which /fleet reads to preselect that filter.
- * The Christmas trolley filter is deliberately absent — the header already
- * links to the Christmas page.
  */
 export const navFleet: NavItem[] = [
   { label: 'Trolley', href: '/fleet#trolley' },
   { label: 'Coach Bus', href: '/fleet#coach-bus' },
+  {
+    label: 'Christmas Trolley',
+    href: '/fleet#christmas-trolley',
+    labelParts: [
+      { text: 'Christmas', className: 'xmas-c' },
+      { text: 'Trolley', className: 'xmas-t' },
+    ],
+  },
   { label: 'Party Bus', href: '/fleet#party-bus' },
   { label: 'Limo Van', href: '/fleet#limo-van' },
 ];
@@ -352,14 +358,12 @@ export const eventTypes = [
 ];
 
 export const vehicleOptions = [
-  'Wedding Package - Trolley & Coach Bus',
   'White Trolley Classic - T3',
   'White Limo Trolley - T4',
   'White Limo Trolley - T5',
   'White Limo Trolley - T6',
   'Festive Trolley - T7',
   'White Trolley Classic - T8',
-  'Christmas Trolley',
   'Christmas Trolley - T4',
   'Christmas Trolley - T5',
   'Christmas Trolley - T7',
@@ -374,6 +378,7 @@ export const vehicleOptions = [
   'Coach Bus — 28 Passengers',
   'Sprinter — Executive',
   'Sprinter — Limo',
+  'Wedding Package - Trolley & Coach Bus',
 ];
 
 export const hoursOptions = [

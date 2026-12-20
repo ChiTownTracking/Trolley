@@ -46,7 +46,13 @@ const fleetActive = isActive('/fleet');
               </button>
               <div class="more__menu" data-more-panel hidden>
                 {navFleet.map((f) => (
-                  <a href={withBase(f.href)} class="more__item">{f.label}</a>
+                  <a href={withBase(f.href)} class="more__item">
+                    {f.labelParts
+                      ? f.labelParts.map((part) => (
+                          <span class={part.className}>{part.text} </span>
+                        ))
+                      : f.label}
+                  </a>
                 ))}
               </div>
             </div>
@@ -188,8 +194,10 @@ const fleetActive = isActive('/fleet');
 
   /* Festive "Christmas Trolley" link — keeps its colors on hover/active.
      :global() is required because the class names come from shared nav data. */
-  .nav__link :global(.xmas-c) { color: #00BF4C; }
-  .nav__link :global(.xmas-t) { color: #C8102E; }
+  .nav__link :global(.xmas-c),
+  .more__item :global(.xmas-c) { color: #00BF4C; }
+  .nav__link :global(.xmas-t),
+  .more__item :global(.xmas-t) { color: #C8102E; }
 
   /* More dropdown */
   .more { position: relative; }

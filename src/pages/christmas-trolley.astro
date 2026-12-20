@@ -26,8 +26,8 @@ const christmasHeroMobile = await getImage({
 });
 const christmasHeroStyle = `--christmas-hero-desktop: url('${christmasHeroDesktop.src}'); --christmas-hero-mobile: url('${christmasHeroMobile.src}')`;
 
-// Matches the "Choose Vehicle" option so the quote form pre-selects it.
-const quoteHref = withBase(`/#vehicle=${encodeURIComponent('Christmas Trolley')}`);
+// Opens the homepage quote form; the customer picks a Christmas trolley (T4, T5, T7) there.
+const quoteHref = withBase('/#getquote');
 
 // Restrained decor accents — transparent garland/wreath cutouts imported
 // explicitly from the Christmas image data module.

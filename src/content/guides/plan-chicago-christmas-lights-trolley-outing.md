@@ -112,4 +112,4 @@ Once the reservation is confirmed, send the final pickup and timing details to e
 
 ## Plan Your Private Chicago Christmas Trolley Outing
 
-Ready to turn the checklist into an itinerary? [Request Christmas Trolley availability](/#vehicle=Christmas%20Trolley) with your date, group size, pickup point and route ideas, and ChiTown Trolley can review the plan for your private holiday outing.
+Ready to turn the checklist into an itinerary? [Request Christmas Trolley availability](/#getquote) with your date, group size, pickup point and route ideas, and ChiTown Trolley can review the plan for your private holiday outing.
