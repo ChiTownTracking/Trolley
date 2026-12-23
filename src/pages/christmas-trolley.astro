@@ -1,388 +1,1141 @@
 ---
-import { getImage, Image } from 'astro:assets';
+/**
+ * Christmas trolley showroom. Built entirely from the `christmas` field on
+ * each vehicle in src/data/fleet.ts: adding a Christmas trolley means adding
+ * that field and its photos, and it appears in every section here.
+ *
+ * Works without JavaScript: every trolley's photos, video, specs and links are
+ * in the HTML and simply stack. With JavaScript (signalled by the
+ * `reveal-ready` class BaseLayout puts on <html> before first paint), the
+ * stack becomes a selector with tabs, a group-size filter and a fullscreen
+ * viewer, and only the selected trolley's photos load.
+ */
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Eyebrow from '../components/Eyebrow.astro';
-import CtaBand from '../components/CtaBand.astro';
-import ChristmasLights from '../components/ChristmasLights.astro';
-import { christmasFaqs } from '../data/site';
-import { christmasDecor } from '../data/christmas-images';
+import { fleet } from '../data/fleet';
+import type { ChristmasShowcase, FleetVehicle } from '../data/fleet';
+import { christmasFaqs, site } from '../data/site';
 import { withBase } from '../utils/paths';
-import christmasHeaderBackground from '../assets/images/christmas/gallery/christmas-header-bg.png';
-import christmasTrolleyFeatureImage from '../assets/images/christmas/gallery/christmas-trolley.png';
 
-// Dedicated Christmas header artwork.
-const heroImage = christmasHeaderBackground;
-const christmasHeroDesktop = await getImage({
-  src: heroImage,
-  width: heroImage.width,
+type ChristmasVehicle = FleetVehicle & { christmas: ChristmasShowcase };
+
+const trolleys = fleet
+  .filter((vehicle): vehicle is ChristmasVehicle => Boolean(vehicle.christmas))
+  .sort((a, b) => a.christmas.code.localeCompare(b.christmas.code, undefined, { numeric: true }));
+const featured = trolleys.find((t) => t.christmas.featured) ?? trolleys[0];
+
+const generalQuoteHref = withBase('/#getquote');
+const guideHref = withBase('/guides/plan-chicago-christmas-lights-trolley-outing');
+const phoneText = site.contact.phoneDisplay.replace(/^\+1\s*/, '');
+const countWords = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const trolleyCount = countWords[trolleys.length] ?? String(trolleys.length);
+const trolleyCountTitle = trolleyCount.charAt(0).toUpperCase() + trolleyCount.slice(1);
+
+/** Responsive widths up to (never past) the photo's real width. */
+const widthsUpTo = (max: number, candidates = [480, 768, 1000, 1400]) =>
+  [...candidates.filter((w) => w < max), max];
+
+const lightsStyle = (lights: readonly string[]) =>
+  [0, 1, 2, 3].map((i) => `--l${i + 1}: ${lights[i % lights.length]}`).join('; ');
+
+const vehicles = await Promise.all(
+  trolleys.map(async (t) => {
+    const x = t.christmas;
+    const id = x.code.toLowerCase();
+    const photos = await Promise.all(
+      x.photos.map(async (photo) => {
+        const [stage, thumb, full] = await Promise.all([
+          getImage({ src: photo.image, widths: widthsUpTo(photo.image.width), format: 'webp', quality: 76 }),
+          getImage({ src: photo.image, width: 200, format: 'webp', quality: 62 }),
+          getImage({ src: photo.image, width: Math.min(photo.image.width, 1600), format: 'webp', quality: 82 }),
+        ]);
+        return {
+          ...photo,
+          src: stage.src,
+          srcset: stage.srcSet.attribute,
+          thumb: thumb.src,
+          full: full.src,
+        };
+      }),
+    );
+    const insidePhoto = x.photos[x.insideIndex];
+    const [pickThumb, inside, poster, videoThumb] = await Promise.all([
+      getImage({ src: x.photos[0].image, width: 320, format: 'webp', quality: 66 }),
+      getImage({ src: insidePhoto.image, widths: widthsUpTo(insidePhoto.image.width), format: 'webp', quality: 76 }),
+      t.video ? getImage({ src: t.video.poster, width: 1280, format: 'webp', quality: 76 }) : undefined,
+      t.video ? getImage({ src: t.video.poster, width: 200, format: 'webp', quality: 62 }) : undefined,
+    ]);
+    return {
+      id,
+      code: x.code,
+      name: t.name,
+      seats: parseInt(t.cap, 10),
+      x,
+      photos,
+      pickThumb: pickThumb.src,
+      inside: { src: inside.src, srcset: inside.srcSet.attribute, alt: insidePhoto.alt, width: insidePhoto.image.width, height: insidePhoto.image.height },
+      video: t.video,
+      poster: poster?.src,
+      videoThumb: videoThumb?.src,
+      quoteHref: withBase(`/#vehicle=${encodeURIComponent(t.quoteValue)}`),
+      detailsHref: withBase(`/fleet/${t.slug}`),
+      isFeatured: t === featured,
+    };
+  }),
+);
+
+// Hero: the featured trolley's chosen night photo, never wider than its real size.
+const heroPhoto = featured.christmas.hero ?? featured.christmas.photos[featured.christmas.heroIndex ?? 0];
+const heroImage = await getImage({
+  src: heroPhoto.image,
+  widths: widthsUpTo(heroPhoto.image.width, [480, 768, 1000]),
   format: 'webp',
-  quality: 80,
+  quality: 72,
 });
-const christmasHeroMobile = await getImage({
-  src: heroImage,
-  width: 960,
+// "How your evening works" photo: the first trolley that names one in its data.
+const welcomeTrolley = trolleys.find((t) => t.christmas.welcomeIndex !== undefined) ?? featured;
+const welcomePhoto = welcomeTrolley.christmas.photos[welcomeTrolley.christmas.welcomeIndex ?? welcomeTrolley.christmas.heroIndex ?? 0];
+const welcomeImage = await getImage({
+  src: welcomePhoto.image,
+  widths: widthsUpTo(welcomePhoto.image.width),
   format: 'webp',
-  quality: 78,
+  quality: 76,
 });
-const christmasHeroStyle = `--christmas-hero-desktop: url('${christmasHeroDesktop.src}'); --christmas-hero-mobile: url('${christmasHeroMobile.src}')`;
-
-// Opens the homepage quote form; the customer picks a Christmas trolley (T3, T4, T5, T6, T7) there.
-const quoteHref = withBase('/#getquote');
-
-// Restrained decor accents — transparent garland/wreath cutouts imported
-// explicitly from the Christmas image data module.
-const featureList = [
-  'BYOB private trolley tours',
-  'Seats 36 guests',
-  'Circular perimeter seating',
-  'Enclosed and heated trolley',
-  'Premium Bluetooth sound system',
-  'Ask about rear balcony availability for photos',
-  'Christmas lights inside and out',
-  'Limited seasonal availability — book early',
-];
+const shareImage = await getImage({ src: heroPhoto.image, width: 1200, format: 'jpg', quality: 80 });
 ---
 <BaseLayout
   title="Chicago Christmas Trolley Tours | ChiTown Trolley"
   description="Book a private Chicago Christmas trolley tour for holiday lights, family outings and group celebrations. Heated, BYOB and available across Chicagoland."
-  image={christmasHeroDesktop.src}
+  image={shareImage.src}
   hideCta={true}
-  mobileHeroPreload={christmasHeroMobile.src}
-  desktopHeroPreload={christmasHeroDesktop.src}
+  preloadSerifItalic={false}
 >
-  <!-- ═══ Festive hero ═══ -->
-  <section class="xhero" style={christmasHeroStyle}>
-    <ChristmasLights />
-    <div class="xhero__overlay"></div>
-    <div class="xhero__content">
-      <p class="xhero__kicker">A ChiTown Trolley Holiday Tradition</p>
-      <h1 class="xhero__title">Chicago Christmas Trolley Tours</h1>
-      <p class="xhero__lead">Private holiday lights tours for groups across Chicago and Chicagoland—heated, BYOB and reserved for your evening.</p>
-      <a href={quoteHref} class="btn-gold xhero__cta">Christmas Trolley Quote</a>
-    </div>
-  </section>
+  <div class="xp" data-xp style={lightsStyle(featured.christmas.lights)}>
 
-  <!-- ═══ What's included ═══ -->
-  <section class="rv xfeat">
-    <div class="xfeat__inner wrap wrap-1140">
-      <div class="xfeat__photo">
-        <Image
-          src={christmasTrolleyFeatureImage}
-          alt="White Christmas trolley illuminated with colorful roofline lights"
-          widths={[480, 720, 960, 1200]}
-          sizes="(max-width: 860px) calc(100vw - 56px), 52vw"
-          format="webp"
-          quality={86}
-          class="xfeat__img"
-          loading="lazy"
-        />
+    <!-- ═══ Hero ═══ -->
+    <section class="xh" aria-labelledby="xh-title">
+      <div class="xh__inner">
+        <div class="xh__text">
+          <p class="xkicker">A ChiTown Trolley Holiday Tradition</p>
+          <h1 id="xh-title" class="xh__title">Chicago <span class="xh__accent">Christmas</span> Trolley Tours</h1>
+          <p class="xh__lead">
+            Private holiday lights tours for groups across Chicago and Chicagoland, with {trolleyCount} trolleys to choose from, each lit inside and out.
+          </p>
+          <div class="xh__actions">
+            <a href="#choose" class="btn-gold">Choose Your Trolley</a>
+            <a href={generalQuoteHref} class="xbtn-line">Get a Quote</a>
+          </div>
+        </div>
+        <figure class="xh__media">
+          <img
+            src={heroImage.src}
+            srcset={heroImage.srcSet.attribute}
+            sizes="(max-width: 899px) 100vw, min(52vw, 760px)"
+            width={heroPhoto.image.width}
+            height={heroPhoto.image.height}
+            alt={heroPhoto.alt}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+          <figcaption>{featured.christmas.code}, {featured.christmas.tagline.replace(/^The /, 'the ')}</figcaption>
+        </figure>
       </div>
-      <div class="xfeat__list">
-        <Eyebrow label="Private Christmas Trolley Tour" align="left" mb={14} />
-        <h2 class="xfeat__title">Everything the season <em class="grad">calls for</em></h2>
-        <ul class="xfeat__items">
-          {featureList.map((f, i) => (
-            <li class="xfeat__item">
-              <span class="xicon" aria-hidden="true">
-                {i % 3 === 0 && (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 5l-2.5-2M12 5l2.5-2M12 19l-2.5 2M12 19l2.5 2M6.2 7.6l-3.2.9M6.2 16.4l-3.2-.9M17.8 7.6l3.2.9M17.8 16.4l3.2-.9"/></svg>
-                )}
-                {i % 3 === 1 && (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7"/><path d="M10 6.5V4.8c0-.5.4-.8.9-.8h2.2c.5 0 .9.3.9.8v1.7M9 11c1 1 5 1 6 0"/></svg>
-                )}
-                {i % 3 === 2 && (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="12" rx="1"/><path d="M4 13h16M12 9v12M12 9s-4 0-5.2-1.6C5.6 5.8 7 4 8.6 4.6 10.4 5.3 12 9 12 9Zm0 0s4 0 5.2-1.6C18.4 5.8 17 4 15.4 4.6 13.6 5.3 12 9 12 9Z"/></svg>
-                )}
-              </span>
-              <span class:list={['xfeat__text', { 'xfeat__text--note': i === featureList.length - 1 }]}>{f}</span>
+    </section>
+
+    <!-- ═══ Choose your trolley ═══ -->
+    <section id="choose" class="xc" aria-labelledby="choose-title">
+      <div class="xlights" aria-hidden="true"></div>
+      <div class="xwrap">
+        <header class="xhead">
+          <p class="xkicker">Choose Your Trolley</p>
+          <h2 id="choose-title" class="xh2">{trolleyCountTitle} trolleys, each lit inside and out</h2>
+        </header>
+
+        <ul class="pick" style={`--n: ${vehicles.length}`} aria-label="Christmas trolleys">
+          {vehicles.map((v) => (
+            <li class="pick__item">
+              <a
+                href={`#${v.id}`}
+                class="pick__opt"
+                data-pick={v.id}
+                aria-controls={v.id}
+                aria-current={v.isFeatured ? 'true' : undefined}
+              >
+                <img class="pick__img" src={v.pickThumb} width="160" height="120" alt="" loading="lazy" decoding="async" />
+                <span class="pick__text">
+                  <span class="pick__code">{v.code}<span class="pick__seats">{v.seats} seats</span></span>
+                  <span class="pick__tag">{v.x.tagline}</span>
+                </span>
+              </a>
             </li>
           ))}
         </ul>
-        <a href={quoteHref} class="btn-gold xfeat__cta">Christmas Trolley Quote</a>
-      </div>
-    </div>
-  </section>
 
-  <!-- ═══ Seasonal narrative ═══ -->
-  <section class="rv xstory wrap wrap-760">
-    <Eyebrow label="Private Holiday Lights Tour" mb={20} />
-    <h2 class="h-section xstory__title">Plan a Christmas lights route for your group</h2>
-    <div class="xstory__body">
-      <p>
-        As dusk settles over the neighborhoods, the trolley glows to life with lights tracing the roofline, holiday decorations inside the cabin and heat against the December air. Your group can enjoy its own playlist through the Bluetooth sound system while <em>traveling together between displays and planned stops</em>.
-      </p>
-      <p>
-        Share your pickup location, preferred neighborhoods and any stops you would like to include. The final route will depend on your reservation length, traffic, vehicle access and confirmed service area. If rear-balcony photos are part of your plan, <em>ask the team whether your confirmed trolley includes one</em>.
-      </p>
-    </div>
-  </section>
-
-  <!-- ═══ Christmas FAQs ═══ -->
-  <section class="rv faq" aria-labelledby="christmas-faq-title">
-    <div class="wrap wrap-860">
-      <Eyebrow label="Christmas Trolley Questions" mb={16} />
-      <h2 id="christmas-faq-title" class="h-section text-center faq__title">Chicago Christmas trolley FAQs</h2>
-      <div class="faq__list" data-faq>
-        {christmasFaqs.map((item, i) => {
-          const buttonId = `christmas-faq-button-${i + 1}`;
-          const panelId = `christmas-faq-panel-${i + 1}`;
-          return (
-            <div class="faq__item">
-              <button
-                id={buttonId}
-                type="button"
-                class="faq__head"
-                aria-expanded="false"
-                aria-controls={panelId}
-                data-faq-toggle
-              >
-                <span class="faq__q">{item.q}</span>
-                <span class="faq__chev" aria-hidden="true"></span>
-              </button>
-              <div
-                id={panelId}
-                class="faq__panel"
-                role="region"
-                aria-labelledby={buttonId}
-              >
-                <div class="faq__body" inert>
-                  <p class="faq__a">{item.a}</p>
+        <div class="shows">
+          {vehicles.map((v) => (
+            <article
+              id={v.id}
+              class:list={['show', { 'is-active': v.isFeatured }]}
+              data-show={v.id}
+              data-code={v.code}
+              data-quote={v.quoteHref}
+              data-lights={JSON.stringify(v.x.lights)}
+              aria-labelledby={`${v.id}-name`}
+            >
+              <div class="show__media">
+                {/* One carousel per trolley: every photo in gallery order (interior
+                    and exterior mixed), then the video as the last slide. */}
+                <div
+                  class="car"
+                  data-carousel
+                  role="region"
+                  aria-roledescription="carousel"
+                  aria-label={`${v.code} photos${v.video ? ' and video' : ''}`}
+                  data-photos={JSON.stringify(v.photos.map((p) => ({ src: p.src, srcset: p.srcset, full: p.full, alt: p.alt })))}
+                >
+                  <div class="stage" data-stage>
+                    <img
+                      class="stage__img"
+                      data-stage-img
+                      src={v.photos[0].src}
+                      srcset={v.photos[0].srcset}
+                      sizes="(max-width: 999px) calc(100vw - 40px), 720px"
+                      width={v.photos[0].image.width}
+                      height={v.photos[0].image.height}
+                      alt={v.photos[0].alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    {v.video && v.poster && (
+                      /* Browsers fetch a <video>'s poster straight away, even when
+                         hidden, so the player is built on click from this
+                         lazy-loaded poster. Nothing else downloads until then. */
+                      <div
+                        class="vwrap"
+                        data-video
+                        hidden
+                        data-mobile={v.video.mobile}
+                        data-desktop={v.video.desktop}
+                        data-poster={v.poster}
+                        data-label={`${v.name} video tour`}
+                      >
+                        <button type="button" class="vplay" data-video-play aria-label={`Play the ${v.code} video`}>
+                          <img src={v.poster} width="1280" height="720" alt="" loading="lazy" decoding="async" />
+                          <span class="vplay__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"></path></svg>
+                          </span>
+                        </button>
+                      </div>
+                    )}
+                    <button type="button" class="stage__btn stage__full" data-open-full aria-label="View photo fullscreen">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"></path></svg>
+                    </button>
+                    <button type="button" class="stage__btn stage__arrow stage__arrow--prev" data-prev aria-label="Previous slide">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <button type="button" class="stage__btn stage__arrow stage__arrow--next" data-next aria-label="Next slide">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                    <p class="stage__count" data-count aria-live="polite">1 of {v.photos.length}</p>
+                  </div>
+                  <ul class="thumbs">
+                    {v.photos.map((p, pi) => (
+                      <li>
+                        <a
+                          href={p.full}
+                          class="thumb"
+                          data-thumb={pi}
+                          aria-label={`Photo ${pi + 1}: ${p.alt}`}
+                          aria-current={pi === 0 ? 'true' : undefined}
+                        >
+                          <img src={p.thumb} width="100" height="75" alt="" loading="lazy" decoding="async" />
+                        </a>
+                      </li>
+                    ))}
+                    {v.video && v.videoThumb && (
+                      <li class="thumbs__video">
+                        <button type="button" class="thumb thumb--video" data-thumb={v.photos.length} aria-label={`Video: ${v.name} video tour`}>
+                          <img src={v.videoThumb} width="100" height="56" alt="" loading="lazy" decoding="async" />
+                          <span class="thumb__play" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"></path></svg>
+                          </span>
+                        </button>
+                      </li>
+                    )}
+                  </ul>
+                  {v.video && v.poster && (
+                    <noscript>
+                      <video
+                        class="show__video"
+                        controls
+                        playsinline
+                        preload="none"
+                        poster={v.poster}
+                        width="1920"
+                        height="1080"
+                        aria-label={`${v.name} video tour`}
+                      >
+                        <source src={v.video.mobile} type="video/mp4" media="(max-width: 700px)" />
+                        <source src={v.video.desktop} type="video/mp4" />
+                        <a href={v.video.mobile}>Download the {v.name} video</a>
+                      </video>
+                    </noscript>
+                  )}
                 </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  </section>
 
-  <!-- ═══ Festive CTA band ═══ -->
-  <div class="xcta-wrap">
-    <div class="xcta-wrap__garland" style={`--decor-img: url('${christmasDecor.garlandStripBottom.src}')`} aria-hidden="true"></div>
-    <CtaBand
-      title="Reserve your Chicago Christmas trolley"
-      sub="Seasonal dates fill quickly. Share your group size, pickup location and preferred evening to request availability."
-      ctaLabel="Christmas Trolley Quote"
-      ctaHref={quoteHref}
-    />
+              <div class="show__info">
+                <p class="show__tag">{v.x.tagline}</p>
+                <h3 id={`${v.id}-name`} class="show__name">{v.name}</h3>
+                <dl class="specs">
+                  <div class="specs__row"><dt>Seats</dt><dd>{v.seats}</dd></div>
+                  <div class="specs__row"><dt>Seating</dt><dd>{v.x.seating}</dd></div>
+                  <div class="specs__row"><dt>Exterior</dt><dd>{v.x.exterior}</dd></div>
+                  <div class="specs__row"><dt>Interior</dt><dd>{v.x.interior}</dd></div>
+                </dl>
+                <p class="show__summary">{v.x.summary}</p>
+                <div class="show__actions">
+                  <a href={v.quoteHref} class="btn-gold">Get a Quote for {v.code}</a>
+                  <a href={v.detailsHref} class="xbtn-line">See full details</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Step inside ═══ -->
+    <section class="xi" aria-labelledby="inside-title">
+      <div class="xwrap">
+        <header class="xhead">
+          <p class="xkicker">Step Inside</p>
+          <h2 id="inside-title" class="xh2">The cabins, lit for the season</h2>
+        </header>
+      </div>
+      <ul class="xi__grid">
+        {vehicles.map((v) => (
+          <li class="xi__item">
+            <a href={`#${v.id}`} class="xi__tile" data-pick-link={v.id}>
+              <img
+                src={v.inside.src}
+                srcset={v.inside.srcset}
+                sizes="(max-width: 759px) 86vw, (max-width: 1279px) 50vw, 640px"
+                width={v.inside.width}
+                height={v.inside.height}
+                alt={v.inside.alt}
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="xi__label"><strong>{v.code}</strong> {v.x.tagline}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- ═══ How your evening works + good to know ═══ -->
+    <section class="xhow" aria-labelledby="how-title">
+      <div class="xwrap">
+        <!-- Heading first in the source so phones read it before the photo;
+             on wide screens the grid puts the photo on the left. -->
+        <div class="how">
+          <header class="xhead how__head">
+            <p class="xkicker">How Your Evening Works</p>
+            <h2 id="how-title" class="xh2">From first look to quote</h2>
+            <p class="xsub">Every Christmas trolley tour is a private charter, reserved for your group.</p>
+          </header>
+          <figure class="how__media">
+            <img
+              src={welcomeImage.src}
+              srcset={welcomeImage.srcSet.attribute}
+              sizes="(max-width: 999px) calc(100vw - 40px), 560px"
+              width={welcomePhoto.image.width}
+              height={welcomePhoto.image.height}
+              alt={welcomePhoto.alt}
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+          <ol class="steps">
+            <li class="step">
+              <span class="step__n" aria-hidden="true">1</span>
+              <div class="step__body">
+                <h3 class="step__title">Pick your trolley</h3>
+                <p>Choose the trolley that suits your group and style. You can request a specific one.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__n" aria-hidden="true">2</span>
+              <div class="step__body">
+                <h3 class="step__title">Share your date, pickup and stops</h3>
+                <p>Tell us your preferred evening, group size, pickup location and any neighborhoods, displays or stops you would like to include.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__n" aria-hidden="true">3</span>
+              <div class="step__body">
+                <h3 class="step__title">We confirm availability and send a quote</h3>
+                <p>Our team checks your date and sends a quote. The final route depends on your reservation length, traffic, vehicle access and service area.</p>
+              </div>
+            </li>
+          </ol>
+          <div class="how__actions">
+            <a href="#choose" class="btn-gold">Choose Your Trolley</a>
+            <a href={generalQuoteHref} class="xbtn-line">Get a Quote</a>
+          </div>
+        </div>
+
+        <div class="gk">
+          <h2 class="gk__title">Good to know</h2>
+          <ul class="gk__list">
+            <li class="gk__item"><strong class="gk__label">Private charter</strong> Reserved for your group, never sold by the seat.</li>
+            <li class="gk__item"><strong class="gk__label">BYOB for guests 21+</strong> Guests 21 and older may bring drinks. Let us know in advance.</li>
+            <li class="gk__item"><strong class="gk__label">Enclosed and heated</strong> Stay warm between displays on December evenings.</li>
+            <li class="gk__item"><strong class="gk__label">Bluetooth sound</strong> Bring your own holiday playlist for the ride.</li>
+          </ul>
+          <a href={guideHref} class="gk__link"><span>Read our guide to planning a Chicago Christmas lights trolley outing</span><span class="gk__arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ FAQ ═══ -->
+    <section class="faq" aria-labelledby="christmas-faq-title">
+      <div class="wrap wrap-860">
+        <p class="xkicker xkicker--light">Christmas Trolley Questions</p>
+        <h2 id="christmas-faq-title" class="h-section text-center faq__title">Chicago Christmas trolley FAQs</h2>
+        <div class="faq__list" data-faq>
+          {christmasFaqs.map((item, i) => {
+            const buttonId = `christmas-faq-button-${i + 1}`;
+            const panelId = `christmas-faq-panel-${i + 1}`;
+            return (
+              <div class="faq__item">
+                <h3 class="faq__h">
+                  <button
+                    id={buttonId}
+                    type="button"
+                    class="faq__head"
+                    aria-expanded="true"
+                    aria-controls={panelId}
+                    data-faq-toggle
+                  >
+                    <span class="faq__q">{item.q}</span>
+                    <span class="faq__chev" aria-hidden="true"></span>
+                  </button>
+                </h3>
+                {/* Open in the HTML so answers read without JavaScript; the script collapses them. */}
+                <div id={panelId} class="faq__panel" role="region" aria-labelledby={buttonId}>
+                  <div class="faq__body">
+                    <p class="faq__a">{item.a}</p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Final call to action ═══ -->
+    <section class="xend" aria-labelledby="end-title">
+      <div class="xlights" aria-hidden="true"></div>
+      <div class="xwrap xend__inner">
+        <h2 id="end-title" class="xh2">Reserve your Christmas trolley</h2>
+        <p class="xsub">Seasonal dates fill quickly. Share your group size, pickup location and preferred evening, and we will confirm availability and send a quote.</p>
+        <div class="xend__actions">
+          <a href={generalQuoteHref} class="btn-gold" data-selected-quote>Get a Quote</a>
+          <a href={site.contact.phoneHref} class="xend__phone">Or call {phoneText}</a>
+        </div>
+      </div>
+    </section>
+
+    <dialog class="lb" data-lightbox aria-label="Fullscreen photo viewer">
+      <button type="button" class="lb__btn lb__close" data-lb-close aria-label="Close fullscreen photo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+      <div class="lb__stage" data-lb-stage>
+        <img class="lb__img" data-lb-img alt="" />
+        <button type="button" class="lb__btn lb__arrow lb__arrow--prev" data-lb-prev aria-label="Previous photo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button type="button" class="lb__btn lb__arrow lb__arrow--next" data-lb-next aria-label="Next photo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+      <p class="lb__count" data-lb-count aria-live="polite"></p>
+    </dialog>
   </div>
 </BaseLayout>
 
 <style>
-  /* Text accents lean into real Christmas red/green — the same #00BF4C /
-     #C8102E used on the "Christmas Trolley" nav link — layered over the
-     site's black/gold. Gold is kept on the signature script headlines and
-     the primary buttons so the page still reads as the same brand. */
+  /* Bulb colors animate when the selected trolley changes. */
+  @property --l1 { syntax: '<color>'; inherits: true; initial-value: #f0d9a8; }
+  @property --l2 { syntax: '<color>'; inherits: true; initial-value: #f0d9a8; }
+  @property --l3 { syntax: '<color>'; inherits: true; initial-value: #f0d9a8; }
+  @property --l4 { syntax: '<color>'; inherits: true; initial-value: #f0d9a8; }
+
+  .xp {
+    --night: #0b111b;
+    --night-2: #111a28;
+    --pine: #0d211b;
+    --snow: #f4ecdc;
+    --snow-dim: rgba(244, 236, 220, .78);
+    --hair: rgba(244, 236, 220, .14);
+    transition: --l1 .7s ease, --l2 .7s ease, --l3 .7s ease, --l4 .7s ease;
+  }
+  .xp :focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+
+  .xwrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(20px, 4vw, 28px); }
+  .xkicker {
+    margin: 0 0 12px; font-size: 11px; font-weight: 500; letter-spacing: .32em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  /* --gold-deep is 4.48:1 on cream; this shade clears 4.5:1 on cream and paper. */
+  .xkicker--light { color: #7a5c17; text-align: center; }
+  @media (max-width: 400px) { .xkicker { letter-spacing: .2em; } }
+  .xh2 {
+    margin: 0; font-family: var(--serif); font-weight: 500; line-height: 1.15;
+    font-size: clamp(30px, 3.6vw, 44px); color: var(--snow);
+  }
+  .xsub { margin: 14px 0 0; font-weight: 300; font-size: 16px; line-height: 1.7; color: var(--snow-dim); max-width: 60ch; }
+  .xhead { margin-bottom: clamp(26px, 4vw, 40px); }
+
+  /* Secondary button for dark sections. */
+  .xbtn-line {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+    padding: 14px 30px; border: 1px solid rgba(240, 217, 168, .6); color: var(--snow);
+    font-size: 12px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase;
+    text-decoration: none; transition: background .25s ease, border-color .25s ease;
+  }
+  .xbtn-line:hover { background: rgba(240, 217, 168, .1); border-color: var(--gold-light); }
+  .xp .btn-gold { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; text-align: center; }
+
+  /* ── Signature string lights: tinted by the selected trolley ── */
+  .xlights { position: relative; height: 22px; pointer-events: none; }
+  .xlights::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 1px;
+    background: rgba(244, 236, 220, .22);
+  }
+  .xlights::after {
+    content: ''; position: absolute; left: 0; right: 0; top: 1px; height: 14px;
+    background-repeat: repeat-x; background-size: 112px 14px;
+    background-image:
+      radial-gradient(circle 3px at 14px 8px, var(--l1) 0 2.5px, transparent 3.5px),
+      radial-gradient(circle 3px at 42px 8px, var(--l2) 0 2.5px, transparent 3.5px),
+      radial-gradient(circle 3px at 70px 8px, var(--l3) 0 2.5px, transparent 3.5px),
+      radial-gradient(circle 3px at 98px 8px, var(--l4) 0 2.5px, transparent 3.5px),
+      radial-gradient(circle 8px at 14px 8px, color-mix(in srgb, var(--l1) 40%, transparent), transparent 8px),
+      radial-gradient(circle 8px at 42px 8px, color-mix(in srgb, var(--l2) 40%, transparent), transparent 8px),
+      radial-gradient(circle 8px at 70px 8px, color-mix(in srgb, var(--l3) 40%, transparent), transparent 8px),
+      radial-gradient(circle 8px at 98px 8px, color-mix(in srgb, var(--l4) 40%, transparent), transparent 8px);
+    animation: xglow 3.4s ease-in-out infinite alternate;
+  }
+  @keyframes xglow { from { opacity: .8; } to { opacity: 1; } }
 
   /* ── Hero ─────────────────────────────────────────────── */
-  .xhero {
-    position: relative;
-    height: 315px;
-    overflow: hidden;
-    background-color: #0E1524;
-    background-image: var(--christmas-hero-desktop);
-    background-size: cover;
-    background-position: center 22%;
+  .xh { background: var(--night); color: var(--snow); }
+  .xh__inner { display: flex; flex-direction: column; }
+  .xh__media { order: -1; margin: 0; position: relative; }
+  .xh__media img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .xh__media figcaption {
+    position: absolute; right: 12px; bottom: 10px; padding: 5px 10px; border-radius: 3px;
+    background: rgba(11, 17, 27, .72); color: var(--snow); font-size: 11px; letter-spacing: .08em;
   }
-  .xhero__overlay {
-    position: absolute; inset: 0;
-    background: linear-gradient(
-      90deg,
-      rgba(8, 11, 20, .84) 0%,
-      rgba(8, 11, 20, .6) 34%,
-      rgba(8, 11, 20, .22) 62%,
-      rgba(8, 11, 20, .05) 85%
-    );
+  .xh__text { padding: 20px 20px 36px; }
+  .xh__title {
+    margin: 0; font-family: var(--serif); font-weight: 500; color: #fff;
+    font-size: clamp(38px, 10.2vw, 66px); line-height: 1.04; text-wrap: balance;
   }
-  .xhero__content {
-    position: relative; z-index: 2; height: 100%;
-    max-width: 1400px; margin: 0 auto;
-    display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
-    gap: 15px; padding: clamp(24px, 4vw, 30px) clamp(24px, 6vw, 96px) 0;
-    animation: fadeInUp 1.1s cubic-bezier(.22, .6, .2, 1) both;
+  .xh__accent { color: var(--gold-light); }
+  .xh__lead { margin: 12px 0 20px; font-weight: 300; font-size: 16px; line-height: 1.65; color: var(--snow-dim); max-width: 44ch; }
+  /* Phones and tablets: the whole trolley edge to edge, its dark pavement
+     fading into the page so the heading rises onto the photo. The 4:3
+     photo, the 40px overlap and the tight spacing keep both buttons above
+     the chat widget's greeting at 390x844. */
+  @media (max-width: 899px) {
+    .xh__media::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to bottom,
+        rgba(11, 17, 27, .45) 0%, rgba(11, 17, 27, 0) 24%,
+        rgba(11, 17, 27, 0) 64%, rgba(11, 17, 27, .78) 87%, var(--night) 100%);
+    }
+    /* The caption shows only beside the desktop photo. */
+    .xh__media figcaption { display: none; }
+    .xh__text { position: relative; z-index: 1; margin-top: -40px; padding: 0 20px 34px; }
+    .xh__text .xkicker { margin-bottom: 10px; }
+    .xh__lead { margin: 14px 0 22px; font-size: 15.5px; line-height: 1.6; }
   }
-  .xhero__kicker {
-    font-size: 11px; letter-spacing: .34em; text-transform: uppercase;
-    color: var(--gold-light); margin: 0;
+  .xh__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  /* Phones: the hero and "How your evening works" button pairs sit side by side. */
+  @media (max-width: 479px) {
+    .xh__actions, .how__actions { flex-wrap: nowrap; gap: 10px; }
+    .xh__actions > a, .how__actions > a { padding: 14px; font-size: 11.5px; letter-spacing: .14em; white-space: nowrap; }
+    .xh__actions > .btn-gold, .how__actions > .btn-gold { flex: 1 1 auto; }
   }
-  .xhero__title {
-    font-family: var(--serif); font-weight: 500; color: #fff;
-    font-size: clamp(36px, 5.4vw, 70px); line-height: 1.1; margin: 0;
-    text-shadow: 0 2px 26px rgba(0, 0, 0, .45);
+  @media (max-width: 359px) {
+    .xh__actions, .how__actions { flex-wrap: wrap; }
+    .xh__actions > a, .how__actions > a { flex: 1 1 100%; }
   }
-  .xhero__lead {
-    font-weight: 300; font-size: 16.5px; letter-spacing: .02em;
-    color: rgba(253, 252, 250, .88); max-width: 46ch; line-height: 1.7; margin: 0 0 8px;
+  @media (min-width: 900px) {
+    .xh__inner {
+      flex-direction: row; align-items: center; gap: clamp(32px, 4vw, 64px);
+      max-width: 1400px; margin: 0 auto; padding: 48px clamp(28px, 5vw, 72px);
+    }
+    .xh__text { flex: 1 1 0; padding: 0; }
+    /* Never wider than the photo's real width (1448px). */
+    .xh__media { order: 0; flex: 0 1 min(52vw, 760px); max-width: 760px; }
+    .xh__media img { border-radius: 8px; aspect-ratio: 4 / 3; }
+    .xh__title { font-size: clamp(44px, 4.6vw, 66px); }
   }
-  .xhero__cta { padding: 12px 24px; font-size: 11px; }
 
-  /* ── What's included ─────────────────────────────────── */
-  .xfeat { position: relative; }
-  .xfeat__inner {
-    padding: 40px 28px 70px 28px;
-    display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(36px, 5vw, 72px);
-    align-items: center;
-  }
-  .xfeat__photo { overflow: hidden; border-radius: 8px; }
-  .xfeat__img {
-    width: 100%; height: auto; display: block;
-  }
-  .xfeat__title { font-family: var(--serif); font-size: clamp(27px, 3vw, 36px); font-weight: 600; line-height: 1.2; margin: 0 0 18px; }
-  .xfeat__items { list-style: none; margin: 0 0 34px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-  .xfeat__item { display: flex; align-items: center; gap: 14px; }
-  /* Eyebrow above the feature list — red, to lead with the Christmas theme. */
-  .xfeat :global(.eyebrow__label) { color: #C8102E; }
-  .xfeat :global(.eyebrow__rule) {
-    background: linear-gradient(90deg, transparent, #C8102E);
-  }
-  .xfeat :global(.eyebrow__rule--r) {
-    background: linear-gradient(90deg, #C8102E, transparent);
-    display: none;
-  }
-  .xicon { flex: none; width: 22px; height: 22px; color: var(--gold-dark); }
-  .xicon svg { width: 100%; height: 100%; }
-  /* Icons cycle gold → green → red so the seasonal palette reads as real
-     accent color, not just a single exception at the end. */
-  .xfeat__item:nth-child(3n+2) .xicon { color: #00BF4C; }
-  .xfeat__item:nth-child(3n+3) .xicon { color: #C8102E; }
-  .xfeat__text { font-weight: 300; font-size: 15px; color: var(--muted); }
-  /* The scarcity note gets a Christmas-red emphasis */
-  .xfeat__text--note { color: #C8102E; font-weight: 400; }
-  .xfeat__item:last-child .xicon { color: #C8102E; }
-  .xfeat__cta { align-self: flex-start; }
+  /* ── Choose ───────────────────────────────────────────── */
+  .xc { background: var(--night); color: var(--snow); padding: 0 0 clamp(56px, 7vw, 88px); scroll-margin-top: 70px; }
+  .xc > .xlights { margin-bottom: clamp(34px, 5vw, 52px); }
 
-  /* ── Narrative ───────────────────────────────────────── */
-  .xstory { padding: 50px 28px 72px; text-align: center; }
-  .xstory :global(.eyebrow__label) { color: #C8102E; }
-  .xstory__title { margin: 0 0 28px; }
-  .xstory__body {
-    font-family: var(--serif); font-size: 21px; line-height: 1.65;
-    font-weight: 400; color: var(--ink); text-align: left;
+  .pick { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 8px; }
+  .pick__opt {
+    display: flex; align-items: center; gap: 14px; padding: 8px; min-height: 64px;
+    border: 1px solid var(--hair); border-radius: 8px; color: var(--snow); text-decoration: none;
+    background: rgba(255, 255, 255, .02); transition: border-color .2s ease, background .2s ease;
   }
-  .xstory__body p { margin: 0; }
-  .xstory__body p + p { margin-top: 22px; }
-  .xstory__body em { color: #00BF4C; }
+  .pick__opt:hover { border-color: rgba(240, 217, 168, .45); }
+  .pick__opt[aria-current='true'] { border-color: var(--gold); background: rgba(212, 175, 106, .1); box-shadow: inset 3px 0 0 var(--gold); }
+  .pick__img { flex: none; width: 80px; height: 60px; object-fit: cover; border-radius: 5px; }
+  .pick__text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .pick__code { font-family: var(--serif); font-size: 24px; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums; }
+  .pick__seats { margin-left: 10px; font-family: var(--sans); font-size: 12px; font-weight: 400; letter-spacing: .06em; color: var(--snow-dim); }
+  .pick__tag { font-size: 14px; font-weight: 300; color: var(--gold-light); }
+  @media (min-width: 700px) {
+    .pick { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; }
+    .pick__opt { flex-direction: column; align-items: stretch; gap: 10px; padding: 8px 8px 12px; height: 100%; }
+    .pick__opt[aria-current='true'] { box-shadow: inset 0 -3px 0 var(--gold); }
+    .pick__img { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+    .pick__text { padding-inline: 4px; }
+  }
 
-  /* ── FAQ accordion (matches the homepage pattern) ───── */
-  .faq { background: var(--cream); padding: 56px 28px 72px; }
-  .faq :global(.eyebrow__label) { color: #C8102E; }
+  /* minmax(0, …): the thumbnail strip scrolls instead of widening the column. */
+  .show { scroll-margin-top: 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding-top: 6px; }
+  .show > * { min-width: 0; }
+  .show + .show { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--hair); }
+  :global(html.reveal-ready) .show:not(.is-active) { display: none; }
+  :global(html.reveal-ready) .show + .show { margin-top: 0; padding-top: 6px; border-top: 0; }
+  @media (min-width: 1000px) {
+    .show { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 56px); align-items: start; }
+  }
+
+  .stage { position: relative; border-radius: 8px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; touch-action: pan-y; }
+  .stage__img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  :global(html.reveal-ready) .stage__img { cursor: zoom-in; }
+  .stage__btn {
+    display: none; position: absolute; z-index: 2; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+    place-items: center; cursor: pointer; color: var(--ink); background: rgba(253, 252, 250, .88);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .25);
+  }
+  :global(html.reveal-ready) .stage__btn { display: grid; }
+  .stage__btn:hover { background: #fff; }
+  .stage__btn svg { width: 20px; height: 20px; }
+  .stage__full { top: 12px; right: 12px; }
+  .stage__arrow { top: 50%; transform: translateY(-50%); }
+  .stage__arrow--prev { left: 12px; }
+  .stage__arrow--next { right: 12px; }
+  .stage__count {
+    display: none; position: absolute; left: 12px; bottom: 10px; margin: 0; padding: 4px 9px; border-radius: 3px;
+    background: rgba(11, 17, 27, .72); color: var(--snow); font-size: 12px; letter-spacing: .06em;
+  }
+  :global(html.reveal-ready) .stage__count { display: block; }
+
+  .thumbs { list-style: none; margin: 10px 0 0; padding: 2px 2px 6px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; }
+  .thumb { display: block; width: 84px; border-radius: 5px; overflow: hidden; border: 2px solid transparent; opacity: .62; transition: opacity .2s ease, border-color .2s ease; }
+  .thumb img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .thumb:hover { opacity: 1; }
+  .thumb[aria-current='true'] { border-color: var(--gold); opacity: 1; }
+  .thumbs__video { display: none; }
+  :global(html.reveal-ready) .thumbs__video { display: block; }
+  .thumb--video { position: relative; height: 100%; padding: 0; background: #000; cursor: pointer; }
+  .thumb--video img { height: 100%; }
+  .thumb__play {
+    position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
+    display: grid; place-items: center; background: rgba(253, 252, 250, .92); color: var(--night);
+  }
+  .thumb__play svg { width: 13px; height: 13px; margin-left: 2px; }
+
+  .show__video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; }
+  /* Video slide: sits over the photo, letterboxed in the 4:3 stage. */
+  .vwrap { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; background: #000; }
+  .vwrap[hidden] { display: none; }
+  .vwrap .show__video { border-radius: 0; }
+  .stage.is-video .stage__full { display: none; }
+  .stage.is-video .stage__count { top: 12px; bottom: auto; }
+  .vplay { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: #000; cursor: pointer; }
+  .vplay img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .vplay__icon {
+    position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%;
+    display: grid; place-items: center; background: rgba(253, 252, 250, .92); color: var(--night);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, .4); transition: transform .2s ease;
+  }
+  .vplay__icon svg { width: 30px; height: 30px; margin-left: 4px; }
+  .vplay:hover .vplay__icon { transform: scale(1.06); }
+
+  .show__tag { margin: 0 0 6px; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+  .show__name { margin: 0 0 20px; font-family: var(--serif); font-size: clamp(28px, 3vw, 38px); font-weight: 500; line-height: 1.1; font-variant-numeric: lining-nums; }
+  .specs { margin: 0 0 20px; border-top: 1px solid var(--hair); }
+  .specs__row { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--hair); }
+  .specs dt { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--snow-dim); padding-top: 3px; }
+  .specs dd { margin: 0; font-size: 15px; color: var(--snow); }
+  .show__summary { margin: 0 0 24px; font-weight: 300; font-size: 15.5px; line-height: 1.75; color: var(--snow-dim); }
+  .show__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  @media (max-width: 599px) {
+    .show__actions > a { flex: 1 1 100%; }
+  }
+
+  /* ── Step inside ──────────────────────────────────────── */
+  .xi { background: var(--pine); color: var(--snow); padding: clamp(56px, 7vw, 88px) 0; }
+  .xi__grid {
+    list-style: none; margin: 0; padding: 0 clamp(20px, 4vw, 28px) 10px;
+    display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: 14px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin;
+  }
+  .xi__item { scroll-snap-align: center; }
+  .xi__tile { position: relative; display: block; border-radius: 8px; overflow: hidden; color: var(--snow); text-decoration: none; }
+  .xi__tile img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .6s ease; }
+  .xi__tile:hover img { transform: scale(1.03); }
+  .xi__label {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 36px 16px 14px;
+    background: linear-gradient(to top, rgba(8, 12, 18, .85), transparent);
+    font-size: 14px; font-weight: 300; color: var(--snow);
+  }
+  .xi__label strong { font-family: var(--serif); font-size: 22px; font-weight: 600; margin-right: 6px; }
+  @media (min-width: 760px) {
+    .xi__grid {
+      max-width: 1296px; margin: 0 auto; overflow: visible; padding-bottom: 0;
+      grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .xi__item { grid-column: span 2; }
+    .xi__item:nth-child(-n + 2) { grid-column: span 3; }
+  }
+
+  /* ── How + good to know ───────────────────────────────── */
+  .xhow {
+    color: var(--snow); padding: clamp(56px, 7vw, 96px) 0;
+    background:
+      radial-gradient(ellipse 60% 70% at 15% 30%, rgba(212, 175, 106, .07), transparent 70%),
+      var(--night-2);
+  }
+  .how { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .how__head { margin-bottom: 24px; }
+  .how__media { margin: 0 0 22px; }
+  .how__media img {
+    display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 55%;
+    border-radius: 12px; box-shadow: 0 18px 44px rgba(0, 0, 0, .4);
+  }
+  /* Wide screens: photo on the left; heading, steps and buttons centered
+     beside it (the 1fr rows above and below absorb any spare height). */
+  @media (min-width: 1000px) {
+    .how {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      grid-template-rows: 1fr auto auto auto 1fr;
+      column-gap: clamp(48px, 6vw, 88px);
+    }
+    .how__media { grid-column: 1; grid-row: 1 / -1; align-self: center; margin: 0; }
+    .how__media img { aspect-ratio: 4 / 3; border-radius: 8px; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); }
+    .how__head { grid-column: 2; grid-row: 2; margin-bottom: clamp(26px, 4vw, 40px); }
+    .steps { grid-column: 2; grid-row: 3; }
+    .how__actions { grid-column: 2; grid-row: 4; }
+  }
+
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .step { position: relative; display: grid; }
+  .step__n {
+    border-radius: 50%; display: grid; place-items: center;
+    border: 1px solid var(--gold); color: var(--gold-light); background: rgba(212, 175, 106, .08);
+    font-family: var(--serif); line-height: 1; font-variant-numeric: lining-nums;
+  }
+  .step__title { margin: 0 0 6px; font-family: var(--serif); font-weight: 500; line-height: 1.25; }
+  .step p { margin: 0; font-weight: 300; color: var(--snow-dim); }
+  .step:not(:last-child)::before { content: ''; position: absolute; width: 1px; }
+
+  /* Phones and tablets: compact step cards, threaded together by a gold
+     line that runs from each number to the next. */
+  @media (max-width: 999px) {
+    .steps { display: grid; gap: 12px; }
+    .step {
+      grid-template-columns: 36px minmax(0, 1fr); column-gap: 14px; padding: 18px 18px 20px;
+      border: 1px solid var(--hair); border-radius: 12px;
+      background: linear-gradient(160deg, rgba(244, 236, 220, .05), rgba(244, 236, 220, .015));
+    }
+    .step:not(:last-child)::before {
+      left: 35.5px; top: 60px; bottom: -24px;
+      background: linear-gradient(to bottom, rgba(212, 175, 106, .7), rgba(212, 175, 106, .25));
+    }
+    .step__n { width: 36px; height: 36px; font-size: 18px; position: relative; z-index: 1; background: #182131; }
+    .step:first-child .step__n { background: var(--gold); border-color: var(--gold); color: var(--night); }
+    .step__body { padding-top: 5px; }
+    .step__title { font-size: 20px; }
+    .step p { font-size: 14.5px; line-height: 1.65; }
+  }
+  /* Desktop: open vertical timeline beside the photo. */
+  @media (min-width: 1000px) {
+    .step { grid-template-columns: 44px 1fr; gap: 18px; padding-bottom: 28px; }
+    .step:last-child { padding-bottom: 0; }
+    .step:not(:last-child)::before {
+      left: 21.5px; top: 48px; bottom: 4px;
+      background: linear-gradient(to bottom, var(--gold), rgba(212, 175, 106, .15));
+    }
+    .step__n { width: 44px; height: 44px; font-size: 22px; }
+    .step__body { padding-top: 8px; }
+    .step__title { font-size: 23px; }
+    .step p { font-size: 15px; line-height: 1.75; }
+  }
+  .how__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  @media (min-width: 1000px) { .how__actions { margin-top: 34px; } }
+
+  /* Good to know. Phones and tablets: a framed panel with gold markers.
+     Desktop: a quiet four-column strip. */
+  .gk { margin-top: clamp(48px, 7vw, 88px); }
+  .gk__title { margin: 0 0 22px; font-family: var(--serif); font-size: clamp(26px, 3vw, 32px); font-weight: 500; }
+  .gk__list { list-style: none; margin: 0 0 26px; padding: 0; display: grid; }
+  .gk__item { font-weight: 300; font-size: 15px; line-height: 1.65; color: var(--snow-dim); }
+  .gk__label { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+  .gk__link { color: var(--gold-light); font-size: 15px; text-underline-offset: 4px; }
+  .gk__arrow { display: none; }
+  @media (max-width: 999px) {
+    .gk {
+      padding: 26px 22px 8px; border: 1px solid rgba(212, 175, 106, .3); border-radius: 14px;
+      background: linear-gradient(170deg, rgba(212, 175, 106, .07), rgba(11, 17, 27, .5) 55%);
+    }
+    .gk__title { margin-bottom: 6px; font-size: 26px; }
+    .gk__list { margin: 0; }
+    .gk__item { position: relative; padding: 14px 0 14px 22px; border-bottom: 1px solid var(--hair); font-size: 14.5px; line-height: 1.6; }
+    .gk__item::before {
+      content: ''; position: absolute; left: 2px; top: 20px; width: 6px; height: 6px;
+      background: var(--gold); transform: rotate(45deg);
+    }
+    .gk__link {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 16px 0 18px; font-size: 14.5px; line-height: 1.5; text-decoration: none;
+    }
+    .gk__link > span:first-child { text-decoration: underline; text-decoration-color: rgba(240, 217, 168, .45); text-underline-offset: 4px; }
+    .gk__arrow {
+      display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 50%;
+      border: 1px solid rgba(212, 175, 106, .5); font-size: 16px; line-height: 1;
+    }
+  }
+  @media (min-width: 640px) and (max-width: 999px) {
+    .gk { padding-inline: 28px; }
+    .gk__list { grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  }
+  @media (min-width: 1000px) {
+    .gk__list { grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--hair); }
+    .gk__item { padding: 22px 24px 24px; }
+    .gk__item + .gk__item { border-left: 1px solid var(--hair); }
+    .gk__item:first-child { padding-left: 0; }
+  }
+
+  /* ── FAQ (light) ──────────────────────────────────────── */
+  .faq { background: var(--paper); padding: 56px 0 72px; }
   .faq__title { margin: 0 auto 34px; }
   .faq__list { max-width: 800px; margin: 0 auto; }
   .faq__item { border-top: 1px solid var(--line-2); }
   .faq__item:last-child { border-bottom: 1px solid var(--line-2); }
+  .faq__h { margin: 0; font: inherit; }
   .faq__head {
     width: 100%; display: flex; align-items: center; gap: 20px;
     padding: 24px 4px; background: transparent; border: 0; cursor: pointer;
     text-align: left; font-family: var(--serif); color: var(--ink);
   }
-  .faq__head:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 4px; }
   .faq__q { flex: 1; font-size: 20px; font-weight: 600; line-height: 1.35; }
   .faq__chev {
-    flex: none; width: 10px; height: 10px;
+    display: none; flex: none; width: 10px; height: 10px;
     border-right: 1.5px solid var(--gold-deep); border-bottom: 1.5px solid var(--gold-deep);
-    transform: translateY(-2px) rotate(45deg); transition: transform .3s ease;
+    transform: translateY(2px) rotate(-135deg); transition: transform .3s ease;
   }
-  .faq__item.is-open .faq__chev { transform: translateY(2px) rotate(-135deg); }
-  .faq__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
-  .faq__item.is-open .faq__panel { grid-template-rows: 1fr; }
+  :global(html.reveal-ready) .faq__chev { display: block; transform: translateY(-2px) rotate(45deg); }
+  :global(html.reveal-ready) .faq__item.is-open .faq__chev { transform: translateY(2px) rotate(-135deg); }
+  /* Open by default; collapsed only once JavaScript can reopen them. */
+  .faq__panel { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .35s ease; }
+  :global(html.reveal-ready) .faq__panel { grid-template-rows: 0fr; }
+  :global(html.reveal-ready) .faq__item.is-open .faq__panel { grid-template-rows: 1fr; }
   .faq__body { overflow: hidden; min-height: 0; }
-  .faq__a {
-    margin: 0; padding: 0 4px 26px; max-width: 66ch;
-    color: var(--muted); font-size: 15px; font-weight: 300; line-height: 1.8;
+  .faq__a { margin: 0; padding: 0 4px 26px; max-width: 66ch; color: var(--muted); font-size: 15px; font-weight: 300; line-height: 1.8; }
+
+  /* ── Final CTA ────────────────────────────────────────── */
+  .xend { background: var(--night); color: var(--snow); padding-bottom: clamp(64px, 8vw, 96px); text-align: center; }
+  .xend__inner { padding-top: clamp(40px, 6vw, 64px); }
+  .xend .xsub { margin-inline: auto; }
+  .xend__actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 14px 24px; justify-content: center; align-items: center; }
+  .xend__phone { color: var(--snow); font-size: 16px; text-underline-offset: 4px; min-height: 44px; display: inline-flex; align-items: center; }
+
+  /* ── Fullscreen viewer ────────────────────────────────── */
+  :global(html.xlb-open) { overflow: hidden; }
+  .lb { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(8, 10, 14, .97); color: #fff; overflow: hidden; }
+  .lb[open] { display: grid; grid-template-rows: 1fr auto; }
+  .lb::backdrop { background: rgba(0, 0, 0, .85); }
+  .lb__stage { position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 64px 76px 16px; touch-action: pan-y; }
+  .lb__img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+  .lb__btn {
+    position: absolute; z-index: 2; width: 48px; height: 48px; padding: 0; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .35); background: rgba(20, 20, 20, .7); color: #fff;
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .lb__btn:hover { background: rgba(255, 255, 255, .16); }
+  .lb__btn svg { width: 24px; height: 24px; }
+  .lb__btn[hidden] { display: none; }
+  .lb__close { top: 16px; right: 18px; }
+  .lb__arrow { top: 50%; transform: translateY(-50%); }
+  .lb__arrow--prev { left: 18px; }
+  .lb__arrow--next { right: 18px; }
+  .lb__count { margin: 0; padding: 8px 20px 22px; text-align: center; font-size: 13px; letter-spacing: .12em; color: rgba(255, 255, 255, .8); }
+  @media (max-width: 700px) {
+    .lb__stage { padding: 70px 12px 84px; }
+    .lb__arrow { top: auto; bottom: 18px; transform: none; }
+    .lb__count { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%); padding: 0; }
   }
 
-  /* ── Festive CTA garland (bookends the hero treatment) ── */
-  .xcta-wrap { position: relative; }
-  .xcta-wrap__garland {
-    position: absolute; top: -6px; left: 0; right: 0; z-index: 2;
-    height: clamp(48px, 7vw, 84px);
-    background-image: var(--decor-img);
-    background-repeat: repeat-x; background-position: top center; background-size: auto 100%;
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-    pointer-events: none;
-  }
-
-  /* ── Responsive ──────────────────────────────────────── */
-  @media (max-width: 860px) {
-    .xfeat__inner {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0;
-    }
-    .xfeat__list { display: contents; }
-    .xfeat__list :global(.eyebrow) {
-      order: 1;
-      justify-content: center;
-    }
-    .xfeat__list :global(.eyebrow__rule--r) { display: block; }
-    .xfeat__title {
-      order: 2;
-      text-align: center;
-    }
-    .xfeat__photo { order: 3; margin-bottom: 28px; }
-    .xfeat__items { order: 4; }
-    .xfeat__cta { order: 5; }
-  }
-  @media (max-width: 640px) {
-    .xhero { height: 280px; background-image: var(--christmas-hero-mobile); }
-    .xhero__overlay {
-      background: linear-gradient(90deg, rgba(8, 11, 20, .88) 0%, rgba(8, 11, 20, .68) 55%, rgba(8, 11, 20, .42) 100%);
-    }
-    .xhero__content {
-      gap: 10px;
-      padding: 18px 18px 0;
-    }
-    .xhero__kicker { font-size: 9px; letter-spacing: .25em; }
-    .xhero__title { font-size: clamp(28px, 9vw, 40px); line-height: 1.05; }
-    .xhero__lead { max-width: 40ch; font-size: 12.5px; line-height: 1.45; margin-bottom: 2px; }
-    .xhero__cta {
-      min-height: 30px;
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 12px;
-      font-size: 9.25px;
-      letter-spacing: .16em;
-    }
-    .xstory__body { font-size: 20px; }
-    .faq { padding: 48px 22px 60px; }
-    .faq__q { font-size: 17px; }
-    .faq__head { gap: 14px; padding: 20px 2px; }
-    .xcta-wrap__garland { height: clamp(34px, 8vw, 48px); }
-    /* Kept at 44px (not shrunk) — that's the tap-target minimum. */
-  }
-  @media (max-width: 481px) {
-    .xfeat :global(.eyebrow__label),
-    .xstory :global(.eyebrow__label),
-    .faq :global(.eyebrow__label) {
-      font-size: 9px !important;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .faq__panel, .faq__chev { transition: none; }
+    .xp { transition: none; }
+    .xlights::after { animation: none; opacity: 1; }
+    .xi__tile img, .faq__panel, .faq__chev { transition: none; }
+    .xi__tile:hover img { transform: none; }
   }
 </style>
 
 <script>
-  // FAQ accordion — one item open at a time, matching the homepage behavior.
-  const faq = document.querySelector<HTMLElement>('[data-faq]');
-  if (faq) {
-    const items = Array.from(faq.querySelectorAll<HTMLElement>('.faq__item'));
-    const setFaqOpen = (item: HTMLElement, open: boolean) => {
-      item.classList.toggle('is-open', open);
-      item.querySelector('[data-faq-toggle]')?.setAttribute('aria-expanded', String(open));
-      const body = item.querySelector<HTMLElement>('.faq__body');
-      if (body) body.inert = !open;
+  const root = document.querySelector<HTMLElement>('[data-xp]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scrollBehavior: ScrollBehavior = reduceMotion ? 'auto' : 'smooth';
+
+  type Photo = { src: string; srcset: string; full: string; alt: string };
+
+  if (root) {
+    const shows = Array.from(root.querySelectorAll<HTMLElement>('[data-show]'));
+    const picks = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-pick]'));
+    const finalQuote = root.querySelector<HTMLAnchorElement>('[data-selected-quote]');
+    let currentId = shows.find((s) => s.classList.contains('is-active'))?.dataset.show ?? shows[0]?.dataset.show;
+
+    const pauseVideos = (scope: ParentNode) =>
+      scope.querySelectorAll('video').forEach((video) => video.pause());
+
+    const setLights = (show: HTMLElement) => {
+      const lights: string[] = JSON.parse(show.dataset.lights || '[]');
+      if (!lights.length) return;
+      [0, 1, 2, 3].forEach((i) => root.style.setProperty(`--l${i + 1}`, lights[i % lights.length]));
     };
 
-    items.forEach((item) => {
-      item.querySelector<HTMLButtonElement>('[data-faq-toggle]')?.addEventListener('click', () => {
-        const wasOpen = item.classList.contains('is-open');
-        items.forEach((otherItem) => setFaqOpen(otherItem, false));
-        if (!wasOpen) setFaqOpen(item, true);
+    const select = (id: string, { updateHash = true } = {}) => {
+      const show = shows.find((s) => s.dataset.show === id);
+      if (!show) return null;
+      currentId = id;
+      shows.forEach((s) => {
+        const active = s === show;
+        if (!active && s.classList.contains('is-active')) pauseVideos(s);
+        s.classList.toggle('is-active', active);
       });
-      setFaqOpen(item, false);
+      picks.forEach((p) => {
+        if (p.dataset.pick === id) p.setAttribute('aria-current', 'true');
+        else p.removeAttribute('aria-current');
+      });
+      setLights(show);
+      if (finalQuote && show.dataset.quote) {
+        finalQuote.href = show.dataset.quote;
+        finalQuote.textContent = `Get a Quote for ${show.dataset.code}`;
+      }
+      if (updateHash && location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
+      return show;
+    };
+
+    const revealShow = (show: HTMLElement) => {
+      const top = show.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight * 0.55) show.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+    };
+
+    // Selector: choosing a trolley swaps the showcase without jumping the page.
+    picks.forEach((pick) => pick.addEventListener('click', (e) => {
+      e.preventDefault();
+      const show = select(pick.dataset.pick!);
+      if (show) revealShow(show);
+    }));
+
+    // Step Inside tiles and compare-table names select the trolley and show it.
+    root.querySelectorAll<HTMLAnchorElement>('[data-pick-link]').forEach((link) => link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const show = select(link.dataset.pickLink!);
+      show?.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+    }));
+
+    // Shareable links: /christmas-trolley/#t7 opens with that trolley selected.
+    const applyHash = () => {
+      const id = decodeURIComponent(location.hash.replace(/^#/, '')).toLowerCase();
+      if (!shows.some((s) => s.dataset.show === id)) return;
+      const show = select(id, { updateHash: false });
+      if (show) requestAnimationFrame(() => show.scrollIntoView({ block: 'start' }));
+    };
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    if (currentId) select(currentId, { updateHash: false });
+
+    // Video: build the player only when the visitor presses play.
+    root.querySelectorAll<HTMLElement>('[data-video]').forEach((wrap) => {
+      wrap.querySelector('[data-video-play]')?.addEventListener('click', () => {
+        const video = document.createElement('video');
+        video.className = 'show__video';
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'auto';
+        video.poster = wrap.dataset.poster ?? '';
+        video.width = 1920;
+        video.height = 1080;
+        video.setAttribute('aria-label', wrap.dataset.label ?? 'Video tour');
+        const mobile = document.createElement('source');
+        mobile.src = wrap.dataset.mobile ?? '';
+        mobile.type = 'video/mp4';
+        mobile.media = '(max-width: 700px)';
+        const desktop = document.createElement('source');
+        desktop.src = wrap.dataset.desktop ?? '';
+        desktop.type = 'video/mp4';
+        video.append(mobile, desktop);
+        wrap.replaceChildren(video);
+        video.focus();
+        video.play().catch(() => { /* Autoplay refused: the controls are there. */ });
+      });
     });
+
+    // Photo panels: thumbnails, arrows, swipe and fullscreen.
+    const lightbox = root.querySelector<HTMLDialogElement>('[data-lightbox]');
+    const lbImg = lightbox?.querySelector<HTMLImageElement>('[data-lb-img]');
+    const lbCount = lightbox?.querySelector<HTMLElement>('[data-lb-count]');
+    const lbPrev = lightbox?.querySelector<HTMLButtonElement>('[data-lb-prev]');
+    const lbNext = lightbox?.querySelector<HTMLButtonElement>('[data-lb-next]');
+    let lbPhotos: Photo[] = [];
+    let lbIndex = 0;
+    let lbOpener: HTMLElement | null = null;
+    let lbSync: ((i: number) => void) | null = null;
+
+    const showLightboxPhoto = (i: number) => {
+      if (!lbImg || !lbPhotos.length) return;
+      lbIndex = (i + lbPhotos.length) % lbPhotos.length;
+      const photo = lbPhotos[lbIndex];
+      lbImg.src = photo.full;
+      lbImg.alt = photo.alt;
+      if (lbCount) lbCount.textContent = lbPhotos.length > 1 ? `${lbIndex + 1} of ${lbPhotos.length}` : '';
+      lbSync?.(lbIndex);
+    };
+
+    const addSwipe = (el: HTMLElement, onSwipe: (dir: 1 | -1) => void) => {
+      let startX = 0;
+      let startY = 0;
+      el.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      el.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) onSwipe(dx < 0 ? 1 : -1);
+      });
+    };
+
+    // Carousels: every photo, then the video. Thumbnails, arrows, swipe, keys and fullscreen.
+    root.querySelectorAll<HTMLElement>('[data-carousel]').forEach((car) => {
+      const photos: Photo[] = JSON.parse(car.dataset.photos || '[]');
+      const img = car.querySelector<HTMLImageElement>('[data-stage-img]');
+      const stage = car.querySelector<HTMLElement>('[data-stage]');
+      const videoWrap = car.querySelector<HTMLElement>('[data-video]');
+      const count = car.querySelector<HTMLElement>('[data-count]');
+      const thumbs = Array.from(car.querySelectorAll<HTMLElement>('[data-thumb]'));
+      const total = photos.length + (videoWrap ? 1 : 0);
+      const isVideo = (i: number) => Boolean(videoWrap) && i === photos.length;
+      let index = 0;
+
+      const show = (i: number) => {
+        if (!img || !total) return;
+        index = (i + total) % total;
+        const video = isVideo(index);
+        stage?.classList.toggle('is-video', video);
+        if (videoWrap) {
+          if (!video) pauseVideos(videoWrap);
+          videoWrap.hidden = !video;
+        }
+        if (!video) {
+          const photo = photos[index];
+          img.srcset = photo.srcset;
+          img.src = photo.src;
+          img.alt = photo.alt;
+        }
+        if (count) count.textContent = video ? 'Video' : `${index + 1} of ${photos.length}`;
+        thumbs.forEach((t, ti) => {
+          if (ti === index) t.setAttribute('aria-current', 'true');
+          else t.removeAttribute('aria-current');
+        });
+        thumbs[index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      };
+
+      const openFull = (opener: HTMLElement) => {
+        if (!lightbox || isVideo(index)) return;
+        lbPhotos = photos;
+        lbOpener = opener;
+        lbSync = show;
+        if (lbPrev) lbPrev.hidden = photos.length < 2;
+        if (lbNext) lbNext.hidden = photos.length < 2;
+        showLightboxPhoto(index);
+        lightbox.showModal();
+        document.documentElement.classList.add('xlb-open');
+      };
+
+      thumbs.forEach((thumb) => thumb.addEventListener('click', (e) => {
+        e.preventDefault();
+        show(Number(thumb.dataset.thumb));
+      }));
+      car.querySelector('[data-prev]')?.addEventListener('click', () => show(index - 1));
+      car.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1));
+      car.querySelector<HTMLButtonElement>('[data-open-full]')?.addEventListener('click', (e) => openFull(e.currentTarget as HTMLElement));
+      img?.addEventListener('click', () => openFull(car.querySelector<HTMLElement>('[data-open-full]') ?? img));
+      // No swipe on the video slide, so scrubbing the timeline never changes slides.
+      if (stage && total > 1) addSwipe(stage, (dir) => { if (!isVideo(index)) show(index + dir); });
+      car.addEventListener('keydown', (e) => {
+        if ((e.target as Element).closest('video')) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
+      });
+    });
+
+    if (lightbox) {
+      lightbox.querySelector('[data-lb-close]')?.addEventListener('click', () => lightbox.close());
+      lbPrev?.addEventListener('click', () => showLightboxPhoto(lbIndex - 1));
+      lbNext?.addEventListener('click', () => showLightboxPhoto(lbIndex + 1));
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.close(); });
+      lightbox.addEventListener('keydown', (e) => {
+        if (lbPhotos.length < 2) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); showLightboxPhoto(lbIndex - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); showLightboxPhoto(lbIndex + 1); }
+      });
+      const lbStage = lightbox.querySelector<HTMLElement>('[data-lb-stage]');
+      if (lbStage) addSwipe(lbStage, (dir) => { if (lbPhotos.length > 1) showLightboxPhoto(lbIndex + dir); });
+      lightbox.addEventListener('close', () => {
+        document.documentElement.classList.remove('xlb-open');
+        lbOpener?.focus();
+        lbSync = null;
+      });
+    }
+
+    // FAQ accordion: answers are open in the HTML; collapse them once JS runs.
+    const faq = root.querySelector<HTMLElement>('[data-faq]');
+    if (faq) {
+      const items = Array.from(faq.querySelectorAll<HTMLElement>('.faq__item'));
+      const setOpen = (item: HTMLElement, open: boolean) => {
+        item.classList.toggle('is-open', open);
+        item.querySelector('[data-faq-toggle]')?.setAttribute('aria-expanded', String(open));
+        const body = item.querySelector<HTMLElement>('.faq__body');
+        if (body) body.inert = !open;
+      };
+      items.forEach((item) => {
+        setOpen(item, false);
+        item.querySelector('[data-faq-toggle]')?.addEventListener('click', () => {
+          const wasOpen = item.classList.contains('is-open');
+          items.forEach((other) => setOpen(other, false));
+          if (!wasOpen) setOpen(item, true);
+        });
+      });
+    }
   }
 </script>

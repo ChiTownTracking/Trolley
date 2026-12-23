@@ -1,4 +1,4 @@
-import { fleetImages } from './fleet';
+import { fleet, fleetImages } from './fleet';
 import type { SiteImage } from '../utils/images';
 
 /* ============================================================
@@ -218,6 +218,29 @@ export const homeFaqs = [
   },
 ];
 
+/** "T4 and T5", "T3, T6 and T7". */
+const joinCodes = (codes: string[]) =>
+  codes.length < 2 ? codes.join('') : `${codes.slice(0, -1).join(', ')} and ${codes[codes.length - 1]}`;
+
+/**
+ * "T4 and T5 seat 36 guests, and T3, T6 and T7 seat 30." Built from the fleet
+ * data so the answer stays correct when a Christmas trolley is added.
+ */
+const christmasCapacitySentence = (() => {
+  const bySeats = new Map<number, string[]>();
+  fleet.forEach((vehicle) => {
+    if (!vehicle.christmas) return;
+    const seats = parseInt(vehicle.cap, 10);
+    bySeats.set(seats, [...(bySeats.get(seats) ?? []), vehicle.christmas.code]);
+  });
+  const groups = [...bySeats.entries()]
+    .sort(([a], [b]) => b - a)
+    .map(([seats, codes]) => ({ seats, codes: [...codes].sort() }));
+  const parts = groups.map(({ seats, codes }, i) =>
+    `${joinCodes(codes)} seat${codes.length === 1 ? 's' : ''} ${seats}${i === 0 ? ' guests' : ''}`);
+  return `${parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`}.`;
+})();
+
 /** Christmas Trolley page FAQs — private-group booking and seasonal planning. */
 export const christmasFaqs = [
   {
@@ -226,7 +249,11 @@ export const christmasFaqs = [
   },
   {
     q: 'How many guests fit on the Christmas trolley?',
-    a: 'The Christmas trolley seats 36 guests. Include an accurate passenger count and any seating needs with your quote request so the team can confirm the best vehicle arrangement.',
+    a: `It depends on the trolley. ${christmasCapacitySentence} Include an accurate passenger count and any seating needs with your quote request so the team can confirm the best vehicle arrangement.`,
+  },
+  {
+    q: 'Can I choose which Christmas trolley I get?',
+    a: 'Yes. You can request a specific trolley when you ask for a quote, and our team will confirm whether it is available for your date.',
   },
   {
     q: 'Can we bring our own drinks?',

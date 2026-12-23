@@ -69,12 +69,12 @@ import trolleyT6ChristmasRearDoorSide from '../assets/images/christmas/t6/T6-Chr
 import trolleyT6ChristmasRearDriverSide from '../assets/images/christmas/t6/T6-Christmas-Exterior-rear-driver-side.png';
 import trolleyT6ChristmasOpenDoors from '../assets/images/christmas/t6/T6-Christmas-Exterior-open-doors.png';
 import trolleyT6ChristmasCenterAisle from '../assets/images/christmas/t6/T6-Christmas-Interior-center-aisle.png';
-import trolleyT6ChristmasAngledRear from '../assets/images/christmas/t6/T6-Christmas-Interior-angled-rear.png';
 import trolleyT6ChristmasVideoPoster from '../assets/images/christmas/t6/T6-Christmas-Video-Poster.png';
 import trolleyT6ChristmasVideo1080 from '../assets/videos/christmas-trolley-t6-1080p.mp4';
 import trolleyT6ChristmasVideo720 from '../assets/videos/christmas-trolley-t6-720p.mp4';
 import trolleyT7ChristmasExterior from '../assets/images/christmas/t7/T7-Christmas-Exterior.png';
 import trolleyT7ChristmasAmberLights from '../assets/images/christmas/t7/T7-Christmas-Exterior-amber-lights.png';
+import trolleyT7ChristmasHero from '../assets/images/christmas/t7/T7-Christmas-Hero-front-amber-lights.png';
 import trolleyT7ChristmasEntrySide from '../assets/images/christmas/t7/T7-Christmas-Exterior-entry-side.png';
 import trolleyT7ChristmasRearEntrySide from '../assets/images/christmas/t7/T7-Christmas-Exterior-rear-entry-side.png';
 import trolleyT7ChristmasFront from '../assets/images/christmas/t7/T7-Christmas-Exterior-front.png';
@@ -174,7 +174,6 @@ export const fleetImages = {
     t6ChristmasRearDriverSide: trolleyT6ChristmasRearDriverSide,
     t6ChristmasOpenDoors: trolleyT6ChristmasOpenDoors,
     t6ChristmasCenterAisle: trolleyT6ChristmasCenterAisle,
-    t6ChristmasAngledRear: trolleyT6ChristmasAngledRear,
     t6ChristmasVideoPoster: trolleyT6ChristmasVideoPoster,
     t7ChristmasExterior: trolleyT7ChristmasExterior,
     t7ChristmasAmberLights: trolleyT7ChristmasAmberLights,
@@ -238,6 +237,44 @@ export interface FleetVideo {
   poster: SiteImage;
 }
 
+/** One photo on the Christmas trolley page, tagged for its Exterior / Interior tab. */
+export interface ChristmasPhoto {
+  image: SiteImage;
+  kind: 'exterior' | 'interior';
+  /** Describes what the photo shows. */
+  alt: string;
+}
+
+/**
+ * Everything the /christmas-trolley showroom needs about one trolley. The page
+ * is built from this, so adding a Christmas trolley means adding this field
+ * and its photos. Seats come from `cap`; quote links come from `quoteValue`.
+ */
+export interface ChristmasShowcase {
+  /** Short code used in labels and share links, e.g. 'T7' -> /christmas-trolley/#t7. */
+  code: string;
+  /** One-line personality shown in the selector. */
+  tagline: string;
+  /** Bulb colors for the string-light line when this trolley is selected. */
+  lights: readonly string[];
+  /** Gallery order; the fleet page gallery is derived from this list. */
+  photos: readonly ChristmasPhoto[];
+  /** Index into `photos` for the large "Step Inside" image. */
+  insideIndex: number;
+  /** Short showcase description. */
+  summary: string;
+  seating: string;
+  exterior: string;
+  interior: string;
+  /** Selected when the page opens; its `heroIndex` photo is the page hero. */
+  featured?: boolean;
+  heroIndex?: number;
+  /** A photo used only for the page hero, in place of `photos[heroIndex]`. */
+  hero?: ChristmasPhoto;
+  /** Index into `photos` shown beside "How your evening works". */
+  welcomeIndex?: number;
+}
+
 export interface FleetVehicle {
   name: string;
   slug: string;
@@ -259,7 +296,66 @@ export interface FleetVehicle {
   stats: { label: string; value: string }[];
   perfectFor: string[];
   feats: string[];
+  /** Present on Christmas trolleys shown on /christmas-trolley. */
+  christmas?: ChristmasShowcase;
 }
+
+/**
+ * Christmas trolley photos in gallery order. Interior shots are mixed between
+ * exterior shots on purpose; the fleet page galleries are derived from these.
+ */
+const christmasT3Photos: readonly ChristmasPhoto[] = [
+  { image: fleetImages.trolley.t3ChristmasExterior, kind: 'exterior', alt: 'Front three-quarter view of the white T3 trolley at night with multicolored lights along the roofline' },
+  { image: fleetImages.trolley.t3ChristmasRearAisle, kind: 'interior', alt: 'Interior of T3 looking toward the rear, with multicolored Christmas lights across the wood ceiling and rows of wood benches' },
+  { image: fleetImages.trolley.t3ChristmasOpenDoors, kind: 'exterior', alt: 'The white T3 trolley at night with its front doors open and multicolored lights along the roof' },
+  { image: fleetImages.trolley.t3ChristmasSideWindows, kind: 'interior', alt: 'Wood bench beneath etched arched windows inside T3, with multicolored lights along the wood ceiling' },
+  { image: fleetImages.trolley.t3ChristmasRearPlatform, kind: 'exterior', alt: 'Rear view of the white T3 trolley at night with multicolored lights along the roofline' },
+  { image: fleetImages.trolley.t3ChristmasDriverView, kind: 'interior', alt: 'Interior of T3 looking toward the driver, with multicolored Christmas lights along the wood ceiling and rails' },
+  { image: fleetImages.trolley.t3ChristmasDriverSide, kind: 'exterior', alt: 'Driver side of the white T3 trolley at night with multicolored lights along the roofline' },
+  { image: fleetImages.trolley.t3ChristmasRearCorner, kind: 'interior', alt: 'Wood benches and stainless rails inside T3 under multicolored Christmas lights' },
+];
+
+const christmasT4Photos: readonly ChristmasPhoto[] = [
+  { image: fleetImages.trolley.t4ChristmasExterior, kind: 'exterior', alt: 'The white T4 trolley at night with multicolored roofline lights and blue-lit windows' },
+  { image: fleetImages.trolley.t4ChristmasEntrance, kind: 'interior', alt: 'View into T4 from the entrance, with blue floor lighting and Christmas lights along the wood ceiling' },
+  { image: fleetImages.trolley.t4ChristmasOpenDoors, kind: 'exterior', alt: 'The white T4 trolley at night with its doors open and Christmas lights along the roof' },
+  { image: fleetImages.trolley.t4ChristmasAngledInterior, kind: 'interior', alt: 'Black leather seating inside T4 under Christmas lights on the wood ceiling' },
+  { image: fleetImages.trolley.t4ChristmasRearQuarter, kind: 'exterior', alt: 'Rear quarter view of the white T4 trolley at night with lights along the roofline' },
+  { image: fleetImages.trolley.t4ChristmasCenterAisle, kind: 'interior', alt: 'Interior of T4 with quilted leather seating on both sides of a blue-lit center aisle under Christmas lights' },
+  { image: fleetImages.trolley.t4ChristmasSideProfile, kind: 'exterior', alt: 'Side profile of the white T4 trolley at night with lit arched windows' },
+  { image: fleetImages.trolley.t4ChristmasWideEntrance, kind: 'interior', alt: 'Wide view of the T4 cabin from the entrance, with blue floor lighting and Christmas lights overhead' },
+];
+
+const christmasT5Photos: readonly ChristmasPhoto[] = [
+  { image: fleetImages.trolley.t5ChristmasExterior, kind: 'exterior', alt: 'The white T5 trolley at night with Christmas lights along the roofline' },
+  { image: fleetImages.trolley.t5ChristmasAngledInterior, kind: 'interior', alt: 'Wood bench seating beneath arched windows inside T5, with multicolored lights along the ceiling' },
+  { image: fleetImages.trolley.t5ChristmasBlueRoofLights, kind: 'exterior', alt: 'The white T5 trolley at night with blue roofline lights and its door open' },
+  { image: fleetImages.trolley.t5ChristmasInteriorDriverView, kind: 'interior', alt: 'Interior of T5 looking toward the driver, with benches along both sides and multicolored ceiling lights' },
+  { image: fleetImages.trolley.t5ChristmasDriverSide, kind: 'exterior', alt: 'Driver side of the white T5 trolley at night with lights along the roofline' },
+  { image: fleetImages.trolley.t5ChristmasRearSeating, kind: 'interior', alt: 'Bench seating around the rear of T5 under multicolored Christmas lights' },
+  { image: fleetImages.trolley.t5ChristmasAmberRoofLights, kind: 'exterior', alt: 'The white T5 trolley at night with warm roofline lights and its door open' },
+  { image: fleetImages.trolley.t5ChristmasBrassRail, kind: 'interior', alt: 'Twisted brass rail inside T5 with multicolored Christmas lights along the ceiling' },
+];
+
+const christmasT6Photos: readonly ChristmasPhoto[] = [
+  { image: fleetImages.trolley.t6ChristmasExterior, kind: 'exterior', alt: 'Front view of the white T6 trolley at night with multicolored lights along the roofline' },
+  { image: fleetImages.trolley.t6ChristmasCenterAisle, kind: 'interior', alt: 'Interior of T6 with quilted leather seating along both sides, wood-paneled walls and multicolored Christmas lights' },
+  { image: fleetImages.trolley.t6ChristmasOpenDoors, kind: 'exterior', alt: 'The white T6 trolley at night with its doors open and green and blue roofline lights' },
+  { image: fleetImages.trolley.t6ChristmasRearDriverSide, kind: 'exterior', alt: 'Rear and driver side of the white T6 trolley at night with multicolored roofline lights' },
+  { image: fleetImages.trolley.t6ChristmasRearDoorSide, kind: 'exterior', alt: 'Rear and door side of the white T6 trolley at night with multicolored roofline lights' },
+];
+
+const christmasT7Photos: readonly ChristmasPhoto[] = [
+  { image: fleetImages.trolley.t7ChristmasExterior, kind: 'exterior', alt: 'The red-and-green T7 trolley at dusk with multicolored lights along the roofline' },
+  { image: fleetImages.trolley.t7ChristmasRearAisle, kind: 'interior', alt: 'Interior of T7 with multicolored Christmas lights along the wood ceiling and wood benches along both sides' },
+  { image: fleetImages.trolley.t7ChristmasAmberLights, kind: 'exterior', alt: 'The red-and-green T7 trolley at twilight with lights along the roofline and glowing windows' },
+  { image: fleetImages.trolley.t7ChristmasEntrySide, kind: 'exterior', alt: 'Entry side of the red-and-green T7 trolley with its doors open' },
+  { image: fleetImages.trolley.t7ChristmasDriverView, kind: 'interior', alt: 'Interior of T7 looking toward the driver, with wood benches and multicolored lights overhead' },
+  { image: fleetImages.trolley.t7ChristmasFront, kind: 'exterior', alt: 'Front of the red-and-green T7 trolley with gold pinstriping and roofline lights' },
+  { image: fleetImages.trolley.t7ChristmasRearEntrySide, kind: 'exterior', alt: 'Rear and entry side of the red-and-green T7 trolley at twilight' },
+  { image: fleetImages.trolley.t7ChristmasAngledRear, kind: 'interior', alt: 'Wood benches and brass rails inside T7 under multicolored Christmas lights' },
+  { image: fleetImages.trolley.t7ChristmasRearDriverSide, kind: 'exterior', alt: 'Rear and driver side of the red-and-green T7 trolley at twilight' },
+];
 
 export const fleet: FleetVehicle[] = [
   {
@@ -419,17 +515,7 @@ export const fleet: FleetVehicle[] = [
     previewCap: '30 Passengers',
     image: fleetImages.trolley.t3ChristmasExterior,
     hoverImage: fleetImages.trolley.t3ChristmasRearAisle,
-    gallery: [
-      // Interior shots are mixed in between exterior shots on purpose.
-      fleetImages.trolley.t3ChristmasExterior,
-      fleetImages.trolley.t3ChristmasRearAisle,
-      fleetImages.trolley.t3ChristmasOpenDoors,
-      fleetImages.trolley.t3ChristmasSideWindows,
-      fleetImages.trolley.t3ChristmasRearPlatform,
-      fleetImages.trolley.t3ChristmasDriverView,
-      fleetImages.trolley.t3ChristmasDriverSide,
-      fleetImages.trolley.t3ChristmasRearCorner,
-    ],
+    gallery: christmasT3Photos.map((photo) => photo.image),
     video: {
       desktop: trolleyT3ChristmasVideo1080,
       mobile: trolleyT3ChristmasVideo720,
@@ -444,6 +530,18 @@ export const fleet: FleetVehicle[] = [
     ],
     perfectFor: ['Christmas lights tours', 'Family outings', 'Office holiday parties', 'Holiday photos', 'Private group celebrations'],
     feats: ['Christmas lights inside and out', 'Classic white trolley exterior', 'Open rear platform', 'Forward-facing wood bench seating', 'Etched arched windows', 'Professional chauffeur included'],
+    christmas: {
+      code: 'T3',
+      tagline: 'The traditional trolley',
+      lights: ['#ff4d4d', '#3ddc84', '#4d8dff', '#ffc94d'],
+      photos: christmasT3Photos,
+      insideIndex: 1,
+      welcomeIndex: 2,
+      summary: 'A traditional white trolley with multicolored lights along the roofline and across its wood-paneled cabin. Forward-facing wood benches sit beneath etched arched windows and polished rails.',
+      seating: 'Forward-facing wood benches',
+      exterior: 'Classic white',
+      interior: 'Wood paneling, etched arched windows',
+    },
   },
   {
     name: 'Christmas Trolley - T4',
@@ -453,17 +551,7 @@ export const fleet: FleetVehicle[] = [
     previewCap: '36 Passengers',
     image: fleetImages.trolley.t4ChristmasExterior,
     hoverImage: fleetImages.trolley.t4ChristmasCenterAisle,
-    gallery: [
-      // Interior shots are mixed in between exterior shots on purpose.
-      fleetImages.trolley.t4ChristmasExterior,
-      fleetImages.trolley.t4ChristmasEntrance,
-      fleetImages.trolley.t4ChristmasOpenDoors,
-      fleetImages.trolley.t4ChristmasAngledInterior,
-      fleetImages.trolley.t4ChristmasRearQuarter,
-      fleetImages.trolley.t4ChristmasCenterAisle,
-      fleetImages.trolley.t4ChristmasSideProfile,
-      fleetImages.trolley.t4ChristmasWideEntrance,
-    ],
+    gallery: christmasT4Photos.map((photo) => photo.image),
     video: {
       desktop: trolleyT4ChristmasVideo1080,
       mobile: trolleyT4ChristmasVideo720,
@@ -478,6 +566,17 @@ export const fleet: FleetVehicle[] = [
     ],
     perfectFor: ['Christmas lights tours', 'Family outings', 'Office holiday parties', 'Holiday photos', 'Private group celebrations'],
     feats: ['Christmas lights inside and out', 'Blue accent floor lighting', 'Limo-style quilted leather seating', 'Wood-finished trolley cabin', 'Open center aisle', 'Professional chauffeur included'],
+    christmas: {
+      code: 'T4',
+      tagline: 'The blue-lit lounge',
+      lights: ['#8f6bff', '#4f7dff', '#b49bff', '#3f63ff'],
+      photos: christmasT4Photos,
+      insideIndex: 5,
+      summary: 'A white limo-style trolley with Christmas lights inside and out and blue accent lighting along the floor. Quilted leather seating runs along both sides of an open center aisle, so your group faces one another.',
+      seating: 'Limo-style quilted leather',
+      exterior: 'White, blue-lit windows',
+      interior: 'Wood-finished cabin, blue floor lighting',
+    },
   },
   {
     name: 'Christmas Trolley - T5',
@@ -487,17 +586,7 @@ export const fleet: FleetVehicle[] = [
     previewCap: '36 Passengers',
     image: fleetImages.trolley.t5ChristmasExterior,
     hoverImage: fleetImages.trolley.t5ChristmasRearSeating,
-    gallery: [
-      // Interior shots are mixed in between exterior shots on purpose.
-      fleetImages.trolley.t5ChristmasExterior,
-      fleetImages.trolley.t5ChristmasAngledInterior,
-      fleetImages.trolley.t5ChristmasBlueRoofLights,
-      fleetImages.trolley.t5ChristmasInteriorDriverView,
-      fleetImages.trolley.t5ChristmasDriverSide,
-      fleetImages.trolley.t5ChristmasRearSeating,
-      fleetImages.trolley.t5ChristmasAmberRoofLights,
-      fleetImages.trolley.t5ChristmasBrassRail,
-    ],
+    gallery: christmasT5Photos.map((photo) => photo.image),
     video: {
       desktop: trolleyT5ChristmasVideo1080,
       mobile: trolleyT5ChristmasVideo720,
@@ -512,6 +601,17 @@ export const fleet: FleetVehicle[] = [
     ],
     perfectFor: ['Christmas lights tours', 'Family outings', 'Office holiday parties', 'Holiday photos', 'Private group celebrations'],
     feats: ['Christmas lights inside and out', 'Classic white trolley exterior', 'Perimeter bench seating', 'Arched windows with brass rails', 'Heat & air conditioning', 'Professional chauffeur included'],
+    christmas: {
+      code: 'T5',
+      tagline: 'The classic white trolley',
+      lights: ['#eef4ff', '#a9c8ff', '#dce8ff', '#8fb6ff'],
+      photos: christmasT5Photos,
+      insideIndex: 5,
+      summary: 'A classic white trolley with Christmas lights along the roofline and through the cabin. Wood benches line both sides and the rear beneath arched windows and twisted brass rails.',
+      seating: 'Perimeter wood benches',
+      exterior: 'Classic white, arched windows',
+      interior: 'Wood paneling, twisted brass rails',
+    },
   },
   {
     name: 'Christmas Trolley - T6',
@@ -521,15 +621,7 @@ export const fleet: FleetVehicle[] = [
     previewCap: '30 Passengers',
     image: fleetImages.trolley.t6ChristmasExterior,
     hoverImage: fleetImages.trolley.t6ChristmasCenterAisle,
-    gallery: [
-      // Interior shots are mixed in between exterior shots on purpose.
-      fleetImages.trolley.t6ChristmasExterior,
-      fleetImages.trolley.t6ChristmasCenterAisle,
-      fleetImages.trolley.t6ChristmasOpenDoors,
-      fleetImages.trolley.t6ChristmasRearDriverSide,
-      fleetImages.trolley.t6ChristmasAngledRear,
-      fleetImages.trolley.t6ChristmasRearDoorSide,
-    ],
+    gallery: christmasT6Photos.map((photo) => photo.image),
     video: {
       desktop: trolleyT6ChristmasVideo1080,
       mobile: trolleyT6ChristmasVideo720,
@@ -544,6 +636,17 @@ export const fleet: FleetVehicle[] = [
     ],
     perfectFor: ['Christmas lights tours', 'Family outings', 'Office holiday parties', 'Holiday photos', 'Private group celebrations'],
     feats: ['Christmas lights inside and out', 'Limo-style quilted leather seating', 'Wood-paneled cabin with arched windows', 'Brass rails and globe ceiling lights', 'Open center aisle', 'Professional chauffeur included'],
+    christmas: {
+      code: 'T6',
+      tagline: 'The quilted-leather cabin',
+      lights: ['#ff4d4d', '#3ddc84', '#4d8dff', '#ffc94d'],
+      photos: christmasT6Photos,
+      insideIndex: 1,
+      summary: 'A white trolley with a limo-style cabin. Quilted leather seating lines both sides of an open center aisle, with multicolored lights along the wood-paneled walls and globe lights overhead.',
+      seating: 'Limo-style quilted leather',
+      exterior: 'White, arched windows',
+      interior: 'Wood-paneled walls, globe ceiling lights',
+    },
   },
   {
     name: 'Christmas Trolley - T7',
@@ -553,18 +656,7 @@ export const fleet: FleetVehicle[] = [
     previewCap: '30 Passengers',
     image: fleetImages.trolley.t7ChristmasExterior,
     hoverImage: fleetImages.trolley.t7ChristmasRearAisle,
-    gallery: [
-      // Interior shots are mixed in between exterior shots on purpose.
-      fleetImages.trolley.t7ChristmasExterior,
-      fleetImages.trolley.t7ChristmasRearAisle,
-      fleetImages.trolley.t7ChristmasAmberLights,
-      fleetImages.trolley.t7ChristmasEntrySide,
-      fleetImages.trolley.t7ChristmasDriverView,
-      fleetImages.trolley.t7ChristmasFront,
-      fleetImages.trolley.t7ChristmasRearEntrySide,
-      fleetImages.trolley.t7ChristmasAngledRear,
-      fleetImages.trolley.t7ChristmasRearDriverSide,
-    ],
+    gallery: christmasT7Photos.map((photo) => photo.image),
     video: {
       desktop: trolleyT7ChristmasVideo1080,
       mobile: trolleyT7ChristmasVideo720,
@@ -579,6 +671,24 @@ export const fleet: FleetVehicle[] = [
     ],
     perfectFor: ['Christmas lights tours', 'Family outings', 'Office holiday parties', 'Holiday photos', 'Private group celebrations'],
     feats: ['Christmas lights inside and out', 'Red-and-green exterior with gold pinstriping', 'Wraparound wood bench seating', 'Wood ceiling with brass rails', 'Professional chauffeur included'],
+    christmas: {
+      code: 'T7',
+      tagline: 'The red-and-green showpiece',
+      lights: ['#ff3347', '#2fd37a', '#ff3347', '#2fd37a'],
+      photos: christmasT7Photos,
+      insideIndex: 1,
+      summary: 'Our red-and-green trolley with gold pinstriping. Multicolored lights run along the roofline and the full length of the cabin, glowing against the wood ceiling and brass rails above wraparound wood benches.',
+      seating: 'Wraparound wood benches',
+      exterior: 'Red and green, gold pinstriping',
+      interior: 'Wood ceiling, brass rails',
+      featured: true,
+      heroIndex: 2,
+      hero: {
+        image: trolleyT7ChristmasHero,
+        kind: 'exterior',
+        alt: 'The red-and-green T7 trolley at twilight with multicolored lights along the roofline, glowing windows and its door open',
+      },
+    },
   },
   {
     name: 'Super Coach Bus',

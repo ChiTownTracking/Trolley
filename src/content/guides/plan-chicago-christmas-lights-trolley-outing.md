@@ -30,7 +30,7 @@ Choose one organizer as the transportation contact. That keeps route requests an
 
 ## Confirm the Group Size Before Choosing the Vehicle
 
-The Christmas trolley seats 36 guests. Confirm the final passenger count and any seating needs rather than relying on an early invitation list when requesting availability.
+Capacity depends on the trolley: T4 and T5 seat 36 guests, and T3, T6 and T7 seat 30. Confirm the final passenger count and any seating needs rather than relying on an early invitation list when requesting availability.
 
 Count every rider, including children, and let the team know if the estimate may change. If the group is smaller or requires a different vehicle style, compare the available [ChiTown Trolley fleet](/fleet/) before assuming the Christmas trolley is the only option.
 
