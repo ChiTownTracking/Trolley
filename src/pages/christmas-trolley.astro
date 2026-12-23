@@ -146,7 +146,6 @@ const shareImage = await getImage({ src: heroPhoto.image, width: 1200, format: '
 
     <!-- ═══ Choose your trolley ═══ -->
     <section id="choose" class="xc" aria-labelledby="choose-title">
-      <div class="xlights" aria-hidden="true"></div>
       <div class="xwrap">
         <header class="xhead">
           <p class="xkicker">Choose Your Trolley</p>
@@ -596,8 +595,7 @@ const shareImage = await getImage({ src: heroPhoto.image, width: 1200, format: '
   }
 
   /* ── Choose ───────────────────────────────────────────── */
-  .xc { background: var(--night); color: var(--snow); padding: 0 0 clamp(56px, 7vw, 88px); scroll-margin-top: 70px; }
-  .xc > .xlights { margin-bottom: clamp(34px, 5vw, 52px); }
+  .xc { background: var(--night); color: var(--snow); padding: clamp(56px, 7vw, 74px) 0 clamp(56px, 7vw, 88px); scroll-margin-top: 70px; }
 
   .pick { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 8px; }
   .pick__opt {
