@@ -676,6 +676,13 @@ const shareImage = await getImage({ src: heroPhoto.image, width: 1200, format: '
   }
   .vcard__icon svg { width: 10px; height: 10px; margin-left: 2px; }
   .show__video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; }
+  /* The player is created by the script on play, so it never gets Astro's
+     scoped-style attribute: without this :global rule it falls back to its
+     1920x1080 attributes and the card shows only a cropped corner. */
+  .vwrap :global(video) {
+    display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9;
+    object-fit: contain; background: #000;
+  }
   /* The poster button needs JavaScript; without it the <noscript> player shows. */
   .vwrap { display: none; border-radius: 8px; overflow: hidden; background: #000; box-shadow: 0 14px 36px rgba(0, 0, 0, .35); }
   :global(html.reveal-ready) .vwrap { display: block; }
@@ -1017,6 +1024,17 @@ const shareImage = await getImage({ src: heroPhoto.image, width: 1200, format: '
         desktop.src = wrap.dataset.desktop ?? '';
         desktop.type = 'video/mp4';
         video.append(mobile, desktop);
+        // Full screen on a phone: turn to landscape where the browser allows
+        // it (Android Chrome). Elsewhere this quietly does nothing.
+        const orientation = screen.orientation as ScreenOrientation & {
+          lock?: (o: string) => Promise<void>;
+          unlock?: () => void;
+        };
+        const onFullscreen = () => {
+          if (document.fullscreenElement === video) orientation?.lock?.('landscape').catch(() => {});
+          else orientation?.unlock?.();
+        };
+        video.addEventListener('fullscreenchange', onFullscreen);
         wrap.replaceChildren(video);
         video.focus();
         video.play().catch(() => { /* Autoplay refused: the controls are there. */ });
