@@ -31,6 +31,17 @@ import trolleyFestiveInterior1 from '../assets/images/fleet/trolley/Festive-Trol
 import trolleyFestiveInterior2 from '../assets/images/fleet/trolley/Festive-Trolley-Interior-2.png';
 import trolleyChristmasLights from '../assets/images/christmas/gallery/christmas-trolley.png';
 import trolleyChristmasInterior from '../assets/images/christmas/gallery/christmas-interior.png';
+import trolleyT3ChristmasExterior from '../assets/images/christmas/t3/T3-Christmas-Exterior.png';
+import trolleyT3ChristmasOpenDoors from '../assets/images/christmas/t3/T3-Christmas-Exterior-open-doors.png';
+import trolleyT3ChristmasRearPlatform from '../assets/images/christmas/t3/T3-Christmas-Exterior-rear-platform.png';
+import trolleyT3ChristmasDriverSide from '../assets/images/christmas/t3/T3-Christmas-Exterior-driver-side.png';
+import trolleyT3ChristmasRearAisle from '../assets/images/christmas/t3/T3-Christmas-Interior-rear-aisle.png';
+import trolleyT3ChristmasSideWindows from '../assets/images/christmas/t3/T3-Christmas-Interior-side-windows.png';
+import trolleyT3ChristmasDriverView from '../assets/images/christmas/t3/T3-Christmas-Interior-driver-view.png';
+import trolleyT3ChristmasRearCorner from '../assets/images/christmas/t3/T3-Christmas-Interior-rear-corner.png';
+import trolleyT3ChristmasVideoPoster from '../assets/images/christmas/t3/T3-Christmas-Video-Poster.png';
+import trolleyT3ChristmasVideo1080 from '../assets/videos/christmas-trolley-t3-1080p.mp4';
+import trolleyT3ChristmasVideo720 from '../assets/videos/christmas-trolley-t3-720p.mp4';
 import trolleyT4ChristmasExterior from '../assets/images/christmas/t4/T4-Christmas-Exterior.png';
 import trolleyT4ChristmasRearQuarter from '../assets/images/christmas/t4/T4-Christmas-Exterior-rear-quarter.png';
 import trolleyT4ChristmasSideProfile from '../assets/images/christmas/t4/T4-Christmas-Exterior-side-profile.png';
@@ -53,6 +64,15 @@ import trolleyT5ChristmasRearSeating from '../assets/images/christmas/t5/T5-Chri
 import trolleyT5ChristmasVideoPoster from '../assets/images/christmas/t5/T5-Christmas-Video-Poster.png';
 import trolleyT5ChristmasVideo1080 from '../assets/videos/christmas-trolley-t5-1080p.mp4';
 import trolleyT5ChristmasVideo720 from '../assets/videos/christmas-trolley-t5-720p.mp4';
+import trolleyT6ChristmasExterior from '../assets/images/christmas/t6/T6-Christmas-Exterior.png';
+import trolleyT6ChristmasRearDoorSide from '../assets/images/christmas/t6/T6-Christmas-Exterior-rear-door-side.png';
+import trolleyT6ChristmasRearDriverSide from '../assets/images/christmas/t6/T6-Christmas-Exterior-rear-driver-side.png';
+import trolleyT6ChristmasOpenDoors from '../assets/images/christmas/t6/T6-Christmas-Exterior-open-doors.png';
+import trolleyT6ChristmasCenterAisle from '../assets/images/christmas/t6/T6-Christmas-Interior-center-aisle.png';
+import trolleyT6ChristmasAngledRear from '../assets/images/christmas/t6/T6-Christmas-Interior-angled-rear.png';
+import trolleyT6ChristmasVideoPoster from '../assets/images/christmas/t6/T6-Christmas-Video-Poster.png';
+import trolleyT6ChristmasVideo1080 from '../assets/videos/christmas-trolley-t6-1080p.mp4';
+import trolleyT6ChristmasVideo720 from '../assets/videos/christmas-trolley-t6-720p.mp4';
 import trolleyT7ChristmasExterior from '../assets/images/christmas/t7/T7-Christmas-Exterior.png';
 import trolleyT7ChristmasAmberLights from '../assets/images/christmas/t7/T7-Christmas-Exterior-amber-lights.png';
 import trolleyT7ChristmasEntrySide from '../assets/images/christmas/t7/T7-Christmas-Exterior-entry-side.png';
@@ -122,6 +142,15 @@ export const fleetImages = {
     festiveInterior2: trolleyFestiveInterior2,
     christmasLights: trolleyChristmasLights,
     christmasInterior: trolleyChristmasInterior,
+    t3ChristmasExterior: trolleyT3ChristmasExterior,
+    t3ChristmasOpenDoors: trolleyT3ChristmasOpenDoors,
+    t3ChristmasRearPlatform: trolleyT3ChristmasRearPlatform,
+    t3ChristmasDriverSide: trolleyT3ChristmasDriverSide,
+    t3ChristmasRearAisle: trolleyT3ChristmasRearAisle,
+    t3ChristmasSideWindows: trolleyT3ChristmasSideWindows,
+    t3ChristmasDriverView: trolleyT3ChristmasDriverView,
+    t3ChristmasRearCorner: trolleyT3ChristmasRearCorner,
+    t3ChristmasVideoPoster: trolleyT3ChristmasVideoPoster,
     t4ChristmasExterior: trolleyT4ChristmasExterior,
     t4ChristmasRearQuarter: trolleyT4ChristmasRearQuarter,
     t4ChristmasSideProfile: trolleyT4ChristmasSideProfile,
@@ -140,6 +169,13 @@ export const fleetImages = {
     t5ChristmasBrassRail: trolleyT5ChristmasBrassRail,
     t5ChristmasRearSeating: trolleyT5ChristmasRearSeating,
     t5ChristmasVideoPoster: trolleyT5ChristmasVideoPoster,
+    t6ChristmasExterior: trolleyT6ChristmasExterior,
+    t6ChristmasRearDoorSide: trolleyT6ChristmasRearDoorSide,
+    t6ChristmasRearDriverSide: trolleyT6ChristmasRearDriverSide,
+    t6ChristmasOpenDoors: trolleyT6ChristmasOpenDoors,
+    t6ChristmasCenterAisle: trolleyT6ChristmasCenterAisle,
+    t6ChristmasAngledRear: trolleyT6ChristmasAngledRear,
+    t6ChristmasVideoPoster: trolleyT6ChristmasVideoPoster,
     t7ChristmasExterior: trolleyT7ChristmasExterior,
     t7ChristmasAmberLights: trolleyT7ChristmasAmberLights,
     t7ChristmasEntrySide: trolleyT7ChristmasEntrySide,
@@ -376,6 +412,40 @@ export const fleet: FleetVehicle[] = [
     feats: ['Classic-model forward-facing seating', 'Rear platform', 'Heat & air conditioning', 'Bluetooth sound system', 'Professional chauffeur included'],
   },
   {
+    name: 'Christmas Trolley - T3',
+    slug: 'christmas-trolley-t3',
+    category: 'christmas-trolley',
+    cap: '30 passengers',
+    previewCap: '30 Passengers',
+    image: fleetImages.trolley.t3ChristmasExterior,
+    hoverImage: fleetImages.trolley.t3ChristmasRearAisle,
+    gallery: [
+      // Interior shots are mixed in between exterior shots on purpose.
+      fleetImages.trolley.t3ChristmasExterior,
+      fleetImages.trolley.t3ChristmasRearAisle,
+      fleetImages.trolley.t3ChristmasOpenDoors,
+      fleetImages.trolley.t3ChristmasSideWindows,
+      fleetImages.trolley.t3ChristmasRearPlatform,
+      fleetImages.trolley.t3ChristmasDriverView,
+      fleetImages.trolley.t3ChristmasDriverSide,
+      fleetImages.trolley.t3ChristmasRearCorner,
+    ],
+    video: {
+      desktop: trolleyT3ChristmasVideo1080,
+      mobile: trolleyT3ChristmasVideo720,
+      poster: fleetImages.trolley.t3ChristmasVideoPoster,
+    },
+    quoteValue: 'Christmas Trolley - T3',
+    intro: 'Our classic white T3 trolley, dressed for the holidays. Multicolored Christmas lights trace the roofline outside and run the full length of the wood-paneled cabin inside, glowing above etched arched windows and polished rails. Forward-facing wood benches fill the cabin, and the open rear platform makes a festive backdrop for photos between light displays and holiday parties.',
+    stats: [
+      { label: 'Capacity', value: '30' },
+      { label: 'Seating', value: 'Forward-facing benches' },
+      { label: 'Lights', value: 'Inside & out' },
+    ],
+    perfectFor: ['Christmas lights tours', 'Family outings', 'Office holiday parties', 'Holiday photos', 'Private group celebrations'],
+    feats: ['Christmas lights inside and out', 'Classic white trolley exterior', 'Open rear platform', 'Forward-facing wood bench seating', 'Etched arched windows', 'Professional chauffeur included'],
+  },
+  {
     name: 'Christmas Trolley - T4',
     slug: 'christmas-trolley-t4',
     category: 'christmas-trolley',
@@ -442,6 +512,38 @@ export const fleet: FleetVehicle[] = [
     ],
     perfectFor: ['Christmas lights tours', 'Family outings', 'Office holiday parties', 'Holiday photos', 'Private group celebrations'],
     feats: ['Christmas lights inside and out', 'Classic white trolley exterior', 'Perimeter bench seating', 'Arched windows with brass rails', 'Heat & air conditioning', 'Professional chauffeur included'],
+  },
+  {
+    name: 'Christmas Trolley - T6',
+    slug: 'christmas-trolley-t6',
+    category: 'christmas-trolley',
+    cap: '30 passengers',
+    previewCap: '30 Passengers',
+    image: fleetImages.trolley.t6ChristmasExterior,
+    hoverImage: fleetImages.trolley.t6ChristmasCenterAisle,
+    gallery: [
+      // Interior shots are mixed in between exterior shots on purpose.
+      fleetImages.trolley.t6ChristmasExterior,
+      fleetImages.trolley.t6ChristmasCenterAisle,
+      fleetImages.trolley.t6ChristmasOpenDoors,
+      fleetImages.trolley.t6ChristmasRearDriverSide,
+      fleetImages.trolley.t6ChristmasAngledRear,
+      fleetImages.trolley.t6ChristmasRearDoorSide,
+    ],
+    video: {
+      desktop: trolleyT6ChristmasVideo1080,
+      mobile: trolleyT6ChristmasVideo720,
+      poster: fleetImages.trolley.t6ChristmasVideoPoster,
+    },
+    quoteValue: 'Christmas Trolley - T6',
+    intro: 'Our white limo-style T6 trolley, dressed for the holidays. Multicolored Christmas lights trace the roofline outside and run the full length of the cabin inside, glowing across the wood-paneled walls, arched windows and brass rails. Quilted leather limo seating wraps both sides and the rear around an open center aisle, so your group faces one another between light displays, photo stops and holiday parties.',
+    stats: [
+      { label: 'Capacity', value: '30' },
+      { label: 'Seating', value: 'Limo-style leather' },
+      { label: 'Lights', value: 'Inside & out' },
+    ],
+    perfectFor: ['Christmas lights tours', 'Family outings', 'Office holiday parties', 'Holiday photos', 'Private group celebrations'],
+    feats: ['Christmas lights inside and out', 'Limo-style quilted leather seating', 'Wood-paneled cabin with arched windows', 'Brass rails and globe ceiling lights', 'Open center aisle', 'Professional chauffeur included'],
   },
   {
     name: 'Christmas Trolley - T7',
