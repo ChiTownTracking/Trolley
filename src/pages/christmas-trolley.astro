@@ -59,11 +59,11 @@ const vehicles = await Promise.all(
       }),
     );
     const insidePhoto = x.photos[x.insideIndex];
-    const [pickThumb, inside, poster, videoThumb] = await Promise.all([
+    const [pickThumb, inside, poster, posterSmall] = await Promise.all([
       getImage({ src: x.photos[0].image, width: 320, format: 'webp', quality: 66 }),
       getImage({ src: insidePhoto.image, widths: widthsUpTo(insidePhoto.image.width), format: 'webp', quality: 76 }),
       t.video ? getImage({ src: t.video.poster, width: 1280, format: 'webp', quality: 76 }) : undefined,
-      t.video ? getImage({ src: t.video.poster, width: 200, format: 'webp', quality: 62 }) : undefined,
+      t.video ? getImage({ src: t.video.poster, width: 640, format: 'webp', quality: 72 }) : undefined,
     ]);
     return {
       id,
@@ -76,7 +76,8 @@ const vehicles = await Promise.all(
       inside: { src: inside.src, srcset: inside.srcSet.attribute, alt: insidePhoto.alt, width: insidePhoto.image.width, height: insidePhoto.image.height },
       video: t.video,
       poster: poster?.src,
-      videoThumb: videoThumb?.src,
+      posterSmall: posterSmall?.src,
+      insideIndex: x.insideIndex,
       quoteHref: withBase(`/#vehicle=${encodeURIComponent(t.quoteValue)}`),
       detailsHref: withBase(`/fleet/${t.slug}`),
       isFeatured: t === featured,
@@ -184,14 +185,14 @@ const shareImage = await getImage({ src: heroPhoto.image, width: 1200, format: '
               aria-labelledby={`${v.id}-name`}
             >
               <div class="show__media">
-                {/* One carousel per trolley: every photo in gallery order (interior
-                    and exterior mixed), then the video as the last slide. */}
+                {/* One photo carousel per trolley, every photo in gallery order
+                    (interior and exterior mixed). The video has its own card. */}
                 <div
                   class="car"
                   data-carousel
                   role="region"
                   aria-roledescription="carousel"
-                  aria-label={`${v.code} photos${v.video ? ' and video' : ''}`}
+                  aria-label={`${v.code} photos`}
                   data-photos={JSON.stringify(v.photos.map((p) => ({ src: p.src, srcset: p.srcset, full: p.full, alt: p.alt })))}
                 >
                   <div class="stage" data-stage>
@@ -207,34 +208,13 @@ const shareImage = await getImage({ src: heroPhoto.image, width: 1200, format: '
                       loading="lazy"
                       decoding="async"
                     />
-                    {v.video && v.poster && (
-                      /* Browsers fetch a <video>'s poster straight away, even when
-                         hidden, so the player is built on click from this
-                         lazy-loaded poster. Nothing else downloads until then. */
-                      <div
-                        class="vwrap"
-                        data-video
-                        hidden
-                        data-mobile={v.video.mobile}
-                        data-desktop={v.video.desktop}
-                        data-poster={v.poster}
-                        data-label={`${v.name} video tour`}
-                      >
-                        <button type="button" class="vplay" data-video-play aria-label={`Play the ${v.code} video`}>
-                          <img src={v.poster} width="1280" height="720" alt="" loading="lazy" decoding="async" />
-                          <span class="vplay__icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"></path></svg>
-                          </span>
-                        </button>
-                      </div>
-                    )}
                     <button type="button" class="stage__btn stage__full" data-open-full aria-label="View photo fullscreen">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"></path></svg>
                     </button>
-                    <button type="button" class="stage__btn stage__arrow stage__arrow--prev" data-prev aria-label="Previous slide">
+                    <button type="button" class="stage__btn stage__arrow stage__arrow--prev" data-prev aria-label="Previous photo">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
                     </button>
-                    <button type="button" class="stage__btn stage__arrow stage__arrow--next" data-next aria-label="Next slide">
+                    <button type="button" class="stage__btn stage__arrow stage__arrow--next" data-next aria-label="Next photo">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </button>
                     <p class="stage__count" data-count aria-live="polite">1 of {v.photos.length}</p>
@@ -253,37 +233,63 @@ const shareImage = await getImage({ src: heroPhoto.image, width: 1200, format: '
                         </a>
                       </li>
                     ))}
-                    {v.video && v.videoThumb && (
-                      <li class="thumbs__video">
-                        <button type="button" class="thumb thumb--video" data-thumb={v.photos.length} aria-label={`Video: ${v.name} video tour`}>
-                          <img src={v.videoThumb} width="100" height="56" alt="" loading="lazy" decoding="async" />
-                          <span class="thumb__play" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"></path></svg>
-                          </span>
-                        </button>
-                      </li>
-                    )}
                   </ul>
-                  {v.video && v.poster && (
-                    <noscript>
-                      <video
-                        class="show__video"
-                        controls
-                        playsinline
-                        preload="none"
-                        poster={v.poster}
-                        width="1920"
-                        height="1080"
-                        aria-label={`${v.name} video tour`}
-                      >
-                        <source src={v.video.mobile} type="video/mp4" media="(max-width: 700px)" />
-                        <source src={v.video.desktop} type="video/mp4" />
-                        <a href={v.video.mobile}>Download the {v.name} video</a>
-                      </video>
-                    </noscript>
-                  )}
                 </div>
               </div>
+
+              {v.video && v.poster && (
+                <div class="vcard">
+                  <p class="vcard__label">
+                    <span class="vcard__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"></path></svg>
+                    </span>
+                    Watch the {v.code} video tour
+                  </p>
+                  {/* Browsers fetch a <video>'s poster straight away, so the player
+                      is built on click from this lazy-loaded poster. Nothing else
+                      downloads until then. */}
+                  <div
+                    class="vwrap"
+                    data-video
+                    data-mobile={v.video.mobile}
+                    data-desktop={v.video.desktop}
+                    data-poster={v.poster}
+                    data-label={`${v.name} video tour`}
+                  >
+                    <button type="button" class="vplay" data-video-play aria-label={`Play the ${v.code} video tour`}>
+                      <img
+                        src={v.poster}
+                        srcset={`${v.posterSmall} 640w, ${v.poster} 1280w`}
+                        sizes="(max-width: 999px) calc(100vw - 40px), 460px"
+                        width="1280"
+                        height="720"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span class="vplay__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"></path></svg>
+                      </span>
+                    </button>
+                  </div>
+                  <noscript>
+                    <video
+                      class="show__video"
+                      controls
+                      playsinline
+                      preload="none"
+                      poster={v.poster}
+                      width="1920"
+                      height="1080"
+                      aria-label={`${v.name} video tour`}
+                    >
+                      <source src={v.video.mobile} type="video/mp4" media="(max-width: 700px)" />
+                      <source src={v.video.desktop} type="video/mp4" />
+                      <a href={v.video.mobile}>Download the {v.name} video</a>
+                    </video>
+                  </noscript>
+                </div>
+              )}
 
               <div class="show__info">
                 <p class="show__tag">{v.x.tagline}</p>
@@ -317,7 +323,7 @@ const shareImage = await getImage({ src: heroPhoto.image, width: 1200, format: '
       <ul class="xi__grid">
         {vehicles.map((v) => (
           <li class="xi__item">
-            <a href={`#${v.id}`} class="xi__tile" data-pick-link={v.id}>
+            <a href={`#${v.id}`} class="xi__tile" data-pick-link={v.id} data-photo={v.insideIndex}>
               <img
                 src={v.inside.src}
                 srcset={v.inside.srcset}
@@ -620,8 +626,16 @@ const shareImage = await getImage({ src: heroPhoto.image, width: 1200, format: '
   .show + .show { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--hair); }
   :global(html.reveal-ready) .show:not(.is-active) { display: none; }
   :global(html.reveal-ready) .show + .show { margin-top: 0; padding-top: 6px; border-top: 0; }
+  /* Desktop: photos on the left; the video card heads the right column,
+     above the trolley details. Phones: photos, video, then details. */
   @media (min-width: 1000px) {
-    .show { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 56px); align-items: start; }
+    .show {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); grid-template-rows: auto 1fr;
+      column-gap: clamp(32px, 4vw, 56px); row-gap: 28px; align-items: start;
+    }
+    .show__media { grid-column: 1; grid-row: 1 / span 2; }
+    .vcard { grid-column: 2; grid-row: 1; }
+    .show__info { grid-column: 2; grid-row: 2; }
   }
 
   .stage { position: relative; border-radius: 8px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; touch-action: pan-y; }
@@ -650,32 +664,35 @@ const shareImage = await getImage({ src: heroPhoto.image, width: 1200, format: '
   .thumb img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
   .thumb:hover { opacity: 1; }
   .thumb[aria-current='true'] { border-color: var(--gold); opacity: 1; }
-  .thumbs__video { display: none; }
-  :global(html.reveal-ready) .thumbs__video { display: block; }
-  .thumb--video { position: relative; height: 100%; padding: 0; background: #000; cursor: pointer; }
-  .thumb--video img { height: 100%; }
-  .thumb__play {
-    position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
-    display: grid; place-items: center; background: rgba(253, 252, 250, .92); color: var(--night);
+  /* Video card: its own block, never a carousel slide. */
+  .vcard { margin: 0; }
+  .vcard__label {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 12px;
+    font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--gold);
   }
-  .thumb__play svg { width: 13px; height: 13px; margin-left: 2px; }
-
+  .vcard__icon {
+    display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+    border: 1px solid var(--gold); color: var(--gold-light);
+  }
+  .vcard__icon svg { width: 10px; height: 10px; margin-left: 2px; }
   .show__video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; }
-  /* Video slide: sits over the photo, letterboxed in the 4:3 stage. */
-  .vwrap { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; background: #000; }
-  .vwrap[hidden] { display: none; }
-  .vwrap .show__video { border-radius: 0; }
-  .stage.is-video .stage__full { display: none; }
-  .stage.is-video .stage__count { top: 12px; bottom: auto; }
-  .vplay { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: #000; cursor: pointer; }
-  .vplay img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  /* The poster button needs JavaScript; without it the <noscript> player shows. */
+  .vwrap { display: none; border-radius: 8px; overflow: hidden; background: #000; box-shadow: 0 14px 36px rgba(0, 0, 0, .35); }
+  :global(html.reveal-ready) .vwrap { display: block; }
+  .vplay { position: relative; display: block; width: 100%; padding: 0; border: 0; overflow: hidden; background: #000; cursor: pointer; }
+  .vplay img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .5s ease; }
+  .vplay::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(11, 17, 27, .45), transparent 55%); }
   .vplay__icon {
-    position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%;
-    display: grid; place-items: center; background: rgba(253, 252, 250, .92); color: var(--night);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, .4); transition: transform .2s ease;
+    position: absolute; z-index: 1; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%;
+    display: grid; place-items: center; background: rgba(253, 252, 250, .94); color: var(--night);
+    box-shadow: 0 0 0 8px rgba(253, 252, 250, .18), 0 6px 24px rgba(0, 0, 0, .45); transition: transform .2s ease;
   }
-  .vplay__icon svg { width: 30px; height: 30px; margin-left: 4px; }
+  .vplay__icon svg { width: 28px; height: 28px; margin-left: 4px; }
+  .vplay:hover img { transform: scale(1.03); }
   .vplay:hover .vplay__icon { transform: scale(1.06); }
+  @media (max-width: 999px) {
+    .vcard { margin-top: 8px; }
+  }
 
   .show__tag { margin: 0 0 6px; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
   .show__name { margin: 0 0 20px; font-family: var(--serif); font-size: clamp(28px, 3vw, 38px); font-weight: 500; line-height: 1.1; font-variant-numeric: lining-nums; }
@@ -956,11 +973,17 @@ const shareImage = await getImage({ src: heroPhoto.image, width: 1200, format: '
       if (show) revealShow(show);
     }));
 
-    // Step Inside tiles and compare-table names select the trolley and show it.
+    // Step Inside tiles select the trolley and open its carousel on the
+    // same interior photo that was clicked.
     root.querySelectorAll<HTMLAnchorElement>('[data-pick-link]').forEach((link) => link.addEventListener('click', (e) => {
       e.preventDefault();
       const show = select(link.dataset.pickLink!);
-      show?.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+      if (!show) return;
+      const photo = Number(link.dataset.photo);
+      if (Number.isInteger(photo)) {
+        show.querySelector('[data-carousel]')?.dispatchEvent(new CustomEvent('carousel:go', { detail: photo }));
+      }
+      show.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
     }));
 
     // Shareable links: /christmas-trolley/#t7 opens with that trolley selected.
@@ -1035,43 +1058,42 @@ const shareImage = await getImage({ src: heroPhoto.image, width: 1200, format: '
       });
     };
 
-    // Carousels: every photo, then the video. Thumbnails, arrows, swipe, keys and fullscreen.
+    // Photo carousels: thumbnails, arrows, swipe, keys and fullscreen.
     root.querySelectorAll<HTMLElement>('[data-carousel]').forEach((car) => {
       const photos: Photo[] = JSON.parse(car.dataset.photos || '[]');
       const img = car.querySelector<HTMLImageElement>('[data-stage-img]');
       const stage = car.querySelector<HTMLElement>('[data-stage]');
-      const videoWrap = car.querySelector<HTMLElement>('[data-video]');
       const count = car.querySelector<HTMLElement>('[data-count]');
       const thumbs = Array.from(car.querySelectorAll<HTMLElement>('[data-thumb]'));
-      const total = photos.length + (videoWrap ? 1 : 0);
-      const isVideo = (i: number) => Boolean(videoWrap) && i === photos.length;
+      const total = photos.length;
       let index = 0;
 
       const show = (i: number) => {
         if (!img || !total) return;
         index = (i + total) % total;
-        const video = isVideo(index);
-        stage?.classList.toggle('is-video', video);
-        if (videoWrap) {
-          if (!video) pauseVideos(videoWrap);
-          videoWrap.hidden = !video;
-        }
-        if (!video) {
-          const photo = photos[index];
-          img.srcset = photo.srcset;
-          img.src = photo.src;
-          img.alt = photo.alt;
-        }
-        if (count) count.textContent = video ? 'Video' : `${index + 1} of ${photos.length}`;
+        const photo = photos[index];
+        img.srcset = photo.srcset;
+        img.src = photo.src;
+        img.alt = photo.alt;
+        if (count) count.textContent = `${index + 1} of ${total}`;
         thumbs.forEach((t, ti) => {
           if (ti === index) t.setAttribute('aria-current', 'true');
           else t.removeAttribute('aria-current');
         });
-        thumbs[index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        // Scroll the thumbnail strip only, never the page.
+        const strip = thumbs[index]?.closest('ul');
+        const current = thumbs[index]?.parentElement;
+        if (strip && current) {
+          const left = current.offsetLeft - strip.offsetLeft;
+          if (left < strip.scrollLeft || left + current.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+            strip.scrollLeft = left - (strip.clientWidth - current.offsetWidth) / 2;
+          }
+        }
       };
+      car.addEventListener('carousel:go', (e) => show((e as CustomEvent<number>).detail));
 
       const openFull = (opener: HTMLElement) => {
-        if (!lightbox || isVideo(index)) return;
+        if (!lightbox) return;
         lbPhotos = photos;
         lbOpener = opener;
         lbSync = show;
@@ -1090,10 +1112,8 @@ const shareImage = await getImage({ src: heroPhoto.image, width: 1200, format: '
       car.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1));
       car.querySelector<HTMLButtonElement>('[data-open-full]')?.addEventListener('click', (e) => openFull(e.currentTarget as HTMLElement));
       img?.addEventListener('click', () => openFull(car.querySelector<HTMLElement>('[data-open-full]') ?? img));
-      // No swipe on the video slide, so scrubbing the timeline never changes slides.
-      if (stage && total > 1) addSwipe(stage, (dir) => { if (!isVideo(index)) show(index + dir); });
+      if (stage && total > 1) addSwipe(stage, (dir) => show(index + dir));
       car.addEventListener('keydown', (e) => {
-        if ((e.target as Element).closest('video')) return;
         if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
         if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
       });
