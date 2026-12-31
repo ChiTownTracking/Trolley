@@ -26,6 +26,18 @@ const guides = defineCollection({
     author: z.string().default('ChiTown Trolley'),
     /** Manually pin an article as the index page's featured block. */
     featured: z.boolean().default(false),
+    /** The body supplies its own breadcrumb, H1, byline, hero image and jump
+     * links, so the guide template skips its versions of those elements. */
+    selfContained: z.boolean().default(false),
+    /** Full-size social share image under public/, used instead of `cover`. */
+    socialImage: z.object({
+      src: z.string(),
+      width: z.number(),
+      height: z.number(),
+      alt: z.string(),
+    }).optional(),
+    /** Article JSON-LD used in place of the template's generated BlogPosting. */
+    structuredData: z.record(z.string(), z.unknown()).optional(),
   }),
 });
 

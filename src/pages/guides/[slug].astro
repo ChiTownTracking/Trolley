@@ -28,7 +28,7 @@ const pageDescription = data.metaDescription ?? data.excerpt;
 // Table of contents — auto-derived from H2/H3s; Astro already slugs heading
 // ids to match, so anchors and IntersectionObserver targets need no extra wiring.
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
-const hasToc = tocHeadings.length > 1;
+const hasToc = !data.selfContained && tocHeadings.length > 1;
 
 // Related: prefer the same category, then fill from the rest — newest first, excluding this article.
 const others = allGuides.filter((g) => g.id !== guide.id).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -39,7 +39,7 @@ const related = [
 
 const quoteHref = '/#getquote';
 
-const schema = {
+const schema = data.structuredData ?? {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: data.title,
@@ -58,7 +58,8 @@ const schema = {
 <BaseLayout
   title={pageTitle}
   description={pageDescription}
-  image={data.cover}
+  image={data.socialImage?.src ?? data.cover}
+  largeImage={data.socialImage}
   ogType="article"
   schema={schema}
   hideCta={true}
@@ -69,7 +70,7 @@ const schema = {
   </div>
 
   <article class="gart">
-    <div class="wrap">
+    {!data.selfContained && <div class="wrap">
       <nav class="gart__crumb" aria-label="Breadcrumb">
         <a href={withBase('/')}>Home</a>
         <span class="gart__crumb-sep" aria-hidden="true">/</span>
@@ -113,9 +114,9 @@ const schema = {
           decoding="async"
         />
       </picture>
-    </div>
+    </div>}
 
-    <div class:list={['gart-layout', 'wrap', 'wrap-1060', { 'gart-layout--solo': !hasToc }]}>
+    <div class:list={['gart-layout', 'wrap', data.selfContained ? 'wrap-860' : 'wrap-1060', { 'gart-layout--solo': !hasToc }]}>
       {hasToc && (
         <aside class="gtoc" data-toc aria-label="Table of contents">
           <div class="gtoc__inner">
@@ -131,7 +132,7 @@ const schema = {
         </aside>
       )}
 
-      <div class="gart__body" data-article-body>
+      <div class:list={['gart__body', { 'gart__body--full': data.selfContained }]} data-article-body>
         {hasToc && (
           <div class="gtoc-mobile" data-toc-mobile>
             <button type="button" class="gtoc-mobile__head" data-toc-mobile-toggle aria-expanded="false">
@@ -329,6 +330,79 @@ const schema = {
     color: var(--gold-deep); border-bottom: 2px solid var(--gold-cream);
   }
 
+  /* Self-contained articles: the body brings its own header, hero, jump links,
+     review and quote block, styled here to match the standard guide elements. */
+  .gart__body--full { overflow-wrap: break-word; }
+  .gart__body--full :global(.eyebrow) {
+    display: block; margin: 0 0 24px;
+    font-family: var(--sans); font-size: 12px; font-weight: 300; letter-spacing: .04em; text-transform: none; color: var(--muted);
+  }
+  .gart__body--full :global(.eyebrow a) { color: inherit; text-decoration: none; }
+  .gart__body--full :global(.eyebrow a:hover) { color: var(--gold-deep); }
+  .gart__body--full :global(h1) {
+    font-family: var(--serif); font-size: clamp(32px, 4.6vw, 48px); font-weight: 600; line-height: 1.15;
+    margin: 0 0 18px;
+  }
+  .gart__body--full :global(.byline) { margin: 0 0 24px; font-size: 13px; color: var(--muted); }
+  .gart__body--full :global(.ct-photo) {
+    display: block; width: 100%; height: auto; margin: 28px 0; border-radius: 10px;
+  }
+  .gart__body--full :global(header + .ct-photo) { margin: 0 0 28px; }
+  .gart__body--full :global(.lead) { font-family: var(--serif); font-size: clamp(22px, 3vw, 26px); font-weight: 500; line-height: 1.4; }
+  .gart__body--full :global(.lead strong) { font-weight: 700; }
+  .gart__body--full :global(nav) {
+    display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 26px; padding: 16px 0;
+    border-block: 1px solid var(--line-2); font-size: 14px; line-height: 1.6;
+  }
+  .gart__body--full :global(nav a) { font-weight: 500; text-decoration: none; }
+  .gart__body--full :global(nav a:hover) { text-decoration: underline; }
+  .gart__body--full :global(table) { line-height: 1.55; }
+  .gart__body--full :global(th),
+  .gart__body--full :global(td) { vertical-align: top; }
+  .gart__body--full :global(tbody th) {
+    width: 26%; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+  .gart__body--full :global(.sizes tbody th),
+  .gart__body--full :global(.sizes td:nth-child(2)) { width: 15%; }
+  .gart__body--full :global(.sizes td:nth-child(3)) { width: 20%; }
+  .gart__body--full :global(.note) { font-size: 14px; color: var(--muted); }
+  .gart__body--full :global(.example),
+  .gart__body--full :global(figure) {
+    margin: 0 0 30px; padding: 22px 26px; background: var(--gold-cream); border-left: 3px solid var(--gold-dark);
+  }
+  .gart__body--full :global(figure) { background: none; border: 1px solid var(--line-2); border-left: 3px solid var(--gold-dark); }
+  .gart__body--full :global(blockquote) {
+    margin: 0 0 12px; padding: 0; border: 0; font-family: var(--serif); font-size: 24px; line-height: 1.4; color: var(--ink);
+  }
+  .gart__body--full :global(figcaption) { margin: 0; font-size: 14px; font-style: normal; text-align: left; color: var(--muted); }
+  /* Review from The Knot: their logo and brand pink (#ff44cb) mark it as a third-party review, apart from the site's gold/serif look. */
+  .gart__body--full :global(.review-card) {
+    padding: 0 28px 24px; overflow: hidden; background: #fff; border: 1px solid #febaf5; border-radius: 12px;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 400; color: #222;
+  }
+  .gart__body--full :global(.review-card__brand) { margin: 0 -28px 24px; padding: 16px 28px; background: #ff44cb; }
+  .gart__body--full :global(.review-card__brand img) { width: 132px; height: auto; border-radius: 0; }
+  .gart__body--full :global(.review-card__head) { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; color: #222; }
+  .gart__body--full :global(.review-card__avatar) {
+    flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+    background: #febaf5; color: #000; font-size: 19px; font-weight: 700;
+  }
+  .gart__body--full :global(.review-card__who) { display: flex; flex-direction: column; font-size: 14px; line-height: 1.45; color: #5c5c5c; }
+  .gart__body--full :global(.review-card__who strong) { font-size: 16px; font-weight: 700; color: #222; }
+  .gart__body--full :global(.review-card__rating) { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 14px; line-height: 1.4; font-weight: 600; }
+  .gart__body--full :global(.review-card__stars) { font-size: 20px; line-height: 1; letter-spacing: 2px; color: #ff44cb; }
+  .gart__body--full :global(.review-card blockquote) { margin: 0 0 18px; font-family: inherit; font-size: 16px; font-style: normal; line-height: 1.6; color: #222; }
+  .gart__body--full :global(.review-card__source) { margin: 0; padding-top: 16px; border-top: 1px solid #e8e8e8; font-size: 14px; line-height: 1.5; }
+  .gart__body--full :global(.review-card__source a) { color: #000; font-weight: 600; text-decoration-color: #ff44cb; text-decoration-thickness: 2px; }
+  .gart__body--full :global(.booking) { margin-top: 52px; border-top: 2px solid var(--gold); }
+  .gart__body--full :global(.booking h2) { margin-top: 32px; }
+  .gart__body--full :global(.cta a:first-child) {
+    display: inline-block; margin: 0 8px 8px 0; padding: 12px 22px;
+    background: var(--gold-deep); color: var(--paper); font-weight: 500; line-height: 1.5; text-decoration: none;
+  }
+  .gart__body--full :global(.cta a:first-child:hover) { background: var(--ink); color: var(--paper); }
+
   .gart__cta { margin-top: 60px; }
 
   /* Related articles */
@@ -354,6 +428,14 @@ const schema = {
   }
   @media (max-width: 640px) {
     .gart__body { font-size: 15.5px; }
+    .gart__body--full :global(th),
+    .gart__body--full :global(td) { padding: 10px 7px; }
+    .gart__body--full :global(td),
+    .gart__body--full :global(tbody th) { font-size: 14px; }
+    .gart__body--full :global(thead th) { font-size: 11px; letter-spacing: .02em; }
+    .gart__body--full :global(.example),
+    .gart__body--full :global(figure) { padding: 18px; }
+    .gart__body--full :global(.cta a:first-child) { display: block; margin-right: 0; text-align: center; }
     .gart__cta { margin-top: 52px; }
     .grel__grid { grid-template-columns: 1fr; }
   }

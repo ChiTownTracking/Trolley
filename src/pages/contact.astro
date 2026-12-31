@@ -90,8 +90,8 @@ import { site, eventTypes, hasPhone, hasInstagram, hasFacebook } from '../data/s
         <>
           <div class="rule-gold"></div>
           <div class="aside__social">
-            {hasInstagram && <a href={site.social.instagram} aria-label="Instagram" class="aside__soc">IG</a>}
-            {hasFacebook && <a href={site.social.facebook} aria-label="Facebook" class="aside__soc">FB</a>}
+            {hasInstagram && <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="aside__soc">IG</a>}
+            {hasFacebook && <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="aside__soc">FB</a>}
           </div>
         </>
       )}
